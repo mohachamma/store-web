@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   const { locale } = await params;
   const [t, home, info] = await Promise.all([getTranslations({ locale, namespace: "meta" }), api.getHome(locale), api.getStoreInfo(locale).catch(() => null)]);
   // Title and description are edited in the dashboard (Pages & contact); the translated defaults apply until then.
-  return await pageMetadata({ locale, path: "", title: info?.siteTitle || t("title"), description: info?.siteDescription || t("description"), image: home.hero?.image.url, absoluteTitle: true });
+  return await pageMetadata({ locale, path: "", title: info?.siteTitle || t("title", { brand: (await getStoreBrand(locale)).name }), description: info?.siteDescription || t("description"), image: home.hero?.image.url, absoluteTitle: true });
 }
 
 export default async function HomePage({ params }: { params: Promise<{ locale: Locale }> }) {
