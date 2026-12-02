@@ -18,8 +18,6 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
       ? [
           { src: "/brand-icon/192", sizes: "192x192", type: "image/png", purpose: "any" },
           { src: "/brand-icon/512", sizes: "512x512", type: "image/png", purpose: "any" },
-          { src: "/brand-icon/192m", sizes: "192x192", type: "image/png", purpose: "maskable" },
-          { src: "/brand-icon/512m", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ]
       : [],
   };
