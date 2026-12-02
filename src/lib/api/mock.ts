@@ -373,6 +373,7 @@ export const mockApi: StoreApi = {
         fr: "Livraison gratuite dès 10 000 DA · Paiement à la livraison dans 58 wilayas",
         en: "Free delivery from 10,000 DA · Cash on delivery in 58 wilayas",
       }[locale],
+      brand: { name: "Store", logoUrl: null, iconUrl: null },
     }),
 
   getWilayas: (locale) => delay(wilayas.map((w) => ({ code: w.code, name: locale === "ar" ? w.ar : w.fr, homeFee: w.home, deskFee: w.desk })) as Wilaya[]),

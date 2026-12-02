@@ -8,9 +8,11 @@ import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { AttributionCapture } from "@/components/AttributionCapture";
 import { Footer } from "@/components/Footer";
 import { MobileTabBar } from "@/components/MobileTabBar";
+import { BrandProvider } from "@/components/BrandProvider";
+import { getStoreBrand } from "@/lib/brand";
 import { brand } from "@/config/brand";
 import { siteUrl } from "@/config/site";
-import { dirOf, routing } from "@/i18n/routing";
+import { dirOf, routing, type Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
 
 const latin = Jost({ subsets: ["latin"], variable: "--font-latin", display: "swap" });
@@ -31,11 +33,14 @@ export const viewport: Viewport = {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
+  const { name, iconUrl } = await getStoreBrand(locale as Locale);
   return {
     metadataBase: new URL(siteUrl()),
-    title: { default: t("title"), template: `%s · ${brand.name}` },
+    title: { default: t("title", { brand: name }), template: `%s · ${name}` },
     description: t("description"),
-    applicationName: brand.name,
+    applicationName: name,
+    ...(iconUrl ? { icons: { icon: [{ url: "/brand-icon/32", sizes: "32x32", type: "image/png" }], apple: [{ url: "/brand-icon/180", sizes: "180x180", type: "image/png" }] } } : {}),
+    appleWebApp: { capable: true, title: name, statusBarStyle: "default" },
   };
 }
 
@@ -49,11 +54,13 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     <html lang={locale} dir={dirOf(locale)} className={`${latin.variable} ${wordmark.variable} ${arabic.variable}`}>
       <body className="min-h-svh pb-safe-tabbar md:pb-0">
         <NextIntlClientProvider>
-          <AnnouncementBar text={site.announcement} />
-          <AttributionCapture />
-          {children}
-          <Footer />
-          <MobileTabBar />
+          <BrandProvider brand={site.brand}>
+            <AnnouncementBar text={site.announcement} />
+            <AttributionCapture />
+            {children}
+            <Footer />
+            <MobileTabBar />
+          </BrandProvider>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { brand } from "@/config/brand";
+import { getStoreBrand } from "@/lib/brand";
 import { routing, type Locale } from "@/i18n/routing";
 
 /**
@@ -30,8 +30,9 @@ export function alternatesFor(path: string, locale: Locale): NonNullable<Metadat
 }
 
 /** Title, description, canonical + hreflang, Open Graph and Twitter card for one page. Everything comes from the page's own data. */
-export function pageMetadata(opts: { locale: Locale; path: string; title: string; description?: string | null; image?: string | null; type?: "website" | "article"; absoluteTitle?: boolean }): Metadata {
+export async function pageMetadata(opts: { locale: Locale; path: string; title: string; description?: string | null; image?: string | null; type?: "website" | "article"; absoluteTitle?: boolean }): Promise<Metadata> {
   const { locale, path, title, image } = opts;
+  const siteName = (await getStoreBrand(locale)).name;
   const description = opts.description?.trim().slice(0, 300) || undefined;
   const images = image ? [{ url: absoluteUrl(image) }] : undefined;
   return {
@@ -42,7 +43,7 @@ export function pageMetadata(opts: { locale: Locale; path: string; title: string
       title,
       description,
       url: `/${locale}${path}`,
-      siteName: brand.name,
+      siteName,
       locale: OG_LOCALE[locale],
       alternateLocale: routing.locales.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
       type: opts.type ?? "website",
