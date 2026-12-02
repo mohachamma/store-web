@@ -54,7 +54,9 @@ The owner speaks Arabic — reply to him in Arabic. Code, comments and commit me
 - Provide real brand name, logo, products and photos.
 
 ## Everything editable (owner's rule)
-Any content shown in the storefront must be editable from the dashboard. For every new storefront element: add the field/endpoint in `store-api` (write it under `## Needs from API`), read it from the API here (never hard-code editable text, images, lists or numbers), and make sure `store-admin` gets a screen for it. Static UI chrome (buttons, labels like "Add to cart") stays in `messages/*.json`.
+Any content shown in the storefront must be editable from the dashboard. For every new storefront element: add the field/endpoint in `store-api` (write it under `- [x] Instant refresh (2026-12-02): API fetches carry the cache tag `api`; `POST /api/revalidate` (header `x-storefront-secret` = `STOREFRONT_SECRET`, same value as in store-api) drops the cache the moment the owner saves in the dashboard (API 0.22.0). Pages still expire by themselves after 60 s.
+
+## Needs from API`), read it from the API here (never hard-code editable text, images, lists or numbers), and make sure `store-admin` gets a screen for it. Static UI chrome (buttons, labels like "Add to cart") stays in `messages/*.json`.
 
 ## Rules
 - Run `npm run build` and `npm run lint` before every push; fix all errors.

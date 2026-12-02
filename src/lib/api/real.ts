@@ -8,8 +8,8 @@ async function get<R>(path: string, locale: Locale, params: Record<string, strin
   const url = new URL(`${BASE}${path}`);
   url.searchParams.set("locale", locale);
   for (const [k, v] of Object.entries(params)) if (v) url.searchParams.set(k, v);
-  // Pages are cached for a minute; changes made in the dashboard show up shortly after.
-  const res = await fetch(url, opts.fresh ? { cache: "no-store" } : { next: { revalidate: 60 } });
+  // Pages are cached for a minute at most; the API also tells /api/revalidate to drop the cache the moment the owner saves in the dashboard (tag "api").
+  const res = await fetch(url, opts.fresh ? { cache: "no-store" } : { next: { revalidate: 60, tags: ["api"] } });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`API ${res.status} on ${path}`);
   return (await res.json()) as R;
