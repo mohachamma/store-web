@@ -85,6 +85,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Instant refresh (2026-12-02): API fetches carry the cache tag `api`; `POST /api/revalidate` (header `x-storefront-secret` = `STOREFRONT_SECRET`, same value as in store-api) drops the cache the moment the owner saves in the dashboard (API 0.22.0). Pages still expire by themselves after 60 s.
 
+- [x] Store name + logo (2026-12-02): `GET /catalog/site` → `brand {name, logoUrl}` (edited in the dashboard, API 0.23.0). `BrandProvider` (layout) feeds the header `Wordmark` (logo image, or the name as text), the footer, page titles (`getStoreBrand`) and Open Graph / JSON-LD names. `src/config/brand.ts` is only the fallback.
+
 ## Needs from API
 (Checkout endpoints `POST /orders/quote`, `POST /orders`, `GET /orders/{n}?token=`, `GET /shipping/wilayas`, `GET /shipping/wilayas/{code}/communes`, `GET /shipping/rules` exist since API 0.3.0.)
 Catalog endpoints, all with `?locale=ar|fr|en` returning localized names/descriptions; money as integer DZD.

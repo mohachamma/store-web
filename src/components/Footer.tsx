@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { brand } from "@/config/brand";
+import { getStoreBrand } from "@/lib/brand";
 import { api } from "@/lib/api";
 import { getLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
@@ -9,6 +9,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 export async function Footer() {
   const t = await getTranslations("footer");
   const locale = (await getLocale()) as Locale;
+  const brand = await getStoreBrand(locale);
   // Page titles come from the dashboard; unpublished pages simply do not appear.
   const pages = await api.getPages(locale).catch(() => []);
   const link = (slug: string) => {
@@ -23,7 +24,7 @@ export async function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-[2fr_1fr_1fr] md:px-6">
         <div className="space-y-3">
           <p dir="ltr" className="font-display text-xl uppercase tracking-[0.28em] rtl:text-end">
-            {brand.wordmark}
+            {brand.name}
           </p>
           <p className="max-w-sm text-sm text-muted">{t("about")}</p>
           <LanguageSwitcher />

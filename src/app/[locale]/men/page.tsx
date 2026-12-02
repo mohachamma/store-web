@@ -11,7 +11,7 @@ type Props = { params: Promise<{ locale: Locale }>; searchParams: Promise<ShopPa
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const page = await api.getMenPage(locale);
-  return pageMetadata({ locale, path: "/men", title: page.title, description: page.subtitle, image: page.heroImage?.url });
+  return await pageMetadata({ locale, path: "/men", title: page.title, description: page.subtitle, image: page.heroImage?.url });
 }
 
 /** The Men's page. Texts and cover come from the dashboard. */

@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "contact" });
-  return pageMetadata({ locale, path: "/contact", title: t("title"), description: t("intro") });
+  return await pageMetadata({ locale, path: "/contact", title: t("title"), description: t("intro") });
 }
 
 /** Contact details come from the dashboard (Pages & contact). Empty fields are simply not shown. */

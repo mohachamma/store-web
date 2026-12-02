@@ -13,7 +13,7 @@ import { SearchField } from "@/components/SearchField";
 import { WhyUs } from "@/components/WhyUs";
 import type { Locale } from "@/i18n/routing";
 import { JsonLd } from "@/components/JsonLd";
-import { brand } from "@/config/brand";
+import { getStoreBrand } from "@/lib/brand";
 import { absoluteUrl, pageMetadata } from "@/config/site";
 import { api } from "@/lib/api";
 
@@ -21,13 +21,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   const { locale } = await params;
   const [t, home, info] = await Promise.all([getTranslations({ locale, namespace: "meta" }), api.getHome(locale), api.getStoreInfo(locale).catch(() => null)]);
   // Title and description are edited in the dashboard (Pages & contact); the translated defaults apply until then.
-  return pageMetadata({ locale, path: "", title: info?.siteTitle || t("title"), description: info?.siteDescription || t("description"), image: home.hero?.image.url, absoluteTitle: true });
+  return await pageMetadata({ locale, path: "", title: info?.siteTitle || t("title"), description: info?.siteDescription || t("description"), image: home.hero?.image.url, absoluteTitle: true });
 }
 
 export default async function HomePage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, home, info] = await Promise.all([getTranslations("home"), api.getHome(locale), api.getStoreInfo(locale).catch(() => null)]);
+  const [t, home, info, brand] = await Promise.all([getTranslations("home"), api.getHome(locale), api.getStoreInfo(locale).catch(() => null), getStoreBrand(locale)]);
   // The shop itself, for search engines: name, address, contact (all edited in the dashboard) and the search box.
   const ld = [
     {

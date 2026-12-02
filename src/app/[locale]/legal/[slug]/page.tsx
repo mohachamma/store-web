@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const page = await api.getPage(slug, locale);
   if (!page) return {};
-  return pageMetadata({ locale, path: `/legal/${slug}`, title: page.title, description: page.body.replace(/[#*\-]/g, " ").replace(/\s+/g, " ").slice(0, 200) });
+  return await pageMetadata({ locale, path: `/legal/${slug}`, title: page.title, description: page.body.replace(/[#*\-]/g, " ").replace(/\s+/g, " ").slice(0, 200) });
 }
 
 /** Terms, privacy, returns, shipping, cash on delivery: text, title and the "draft" notice all come from the dashboard. */
