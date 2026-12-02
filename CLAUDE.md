@@ -54,9 +54,7 @@ The owner speaks Arabic — reply to him in Arabic. Code, comments and commit me
 - Provide real brand name, logo, products and photos.
 
 ## Everything editable (owner's rule)
-Any content shown in the storefront must be editable from the dashboard. For every new storefront element: add the field/endpoint in `store-api` (write it under `- [x] Instant refresh (2026-12-02): API fetches carry the cache tag `api`; `POST /api/revalidate` (header `x-storefront-secret` = `STOREFRONT_SECRET`, same value as in store-api) drops the cache the moment the owner saves in the dashboard (API 0.22.0). Pages still expire by themselves after 60 s.
-
-## Needs from API`), read it from the API here (never hard-code editable text, images, lists or numbers), and make sure `store-admin` gets a screen for it. Static UI chrome (buttons, labels like "Add to cart") stays in `messages/*.json`.
+Any content shown in the storefront must be editable from the dashboard. For every new storefront element: add the field/endpoint in `store-api` (write it under `## Needs from API`), read it from the API here (never hard-code editable text, images, lists or numbers), and make sure `store-admin` gets a screen for it. Static UI chrome (buttons, labels like "Add to cart") stays in `messages/*.json`.
 
 ## Rules
 - Run `npm run build` and `npm run lint` before every push; fix all errors.
@@ -84,6 +82,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 - [x] Order tracking + WhatsApp confirmation (2026-11-28): the order page shows a progress timeline (received → confirmed → on its way → delivered) that refreshes by itself every minute, the delivery company's own status text, and — while the order is pending and the store has a WhatsApp number — a green "Confirm my order on WhatsApp" button (ready text, from `OrderView.whatsappConfirmUrl`). The parcel status follows the delivery company automatically (API 0.18.0). When the owner saved the company's tracking link, a "Track the parcel on the carrier's site" button opens the company's page with the parcel code (`OrderView.carrierTrackingUrl`, API 0.18.1).
 - [x] Ad attribution (2026-11-28): `AttributionCapture` keeps the ad tags of the link the visitor arrived with (`utm_source/medium/campaign/content`, or `fbclid` / `ttclid` / `gclid` as fallback) in this browser for 30 days (`src/lib/attribution.ts`, a visit without tags never erases them) and checkout sends them as `attribution` with the order, so the dashboard knows which ad each order came from (API 0.19.0). The privacy policy should mention it.
 - [x] Visitor address forwarding (2026-11-28): the checkout server action sends the visitor's IP (`x-real-ip` / `x-forwarded-for`) with the order, together with the shared secret `STOREFRONT_SECRET` (server-side env, same value as in store-api), so the API can keep a one-way "same connection" fingerprint (erased after 90 days). Nothing is sent when the secret is not set. The privacy policy should say so (API 0.21.0).
+
+- [x] Instant refresh (2026-12-02): API fetches carry the cache tag `api`; `POST /api/revalidate` (header `x-storefront-secret` = `STOREFRONT_SECRET`, same value as in store-api) drops the cache the moment the owner saves in the dashboard (API 0.22.0). Pages still expire by themselves after 60 s.
 
 ## Needs from API
 (Checkout endpoints `POST /orders/quote`, `POST /orders`, `GET /orders/{n}?token=`, `GET /shipping/wilayas`, `GET /shipping/wilayas/{code}/communes`, `GET /shipping/rules` exist since API 0.3.0.)
