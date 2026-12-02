@@ -33,12 +33,14 @@ export const viewport: Viewport = {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
-  const { name } = await getStoreBrand(locale as Locale);
+  const { name, iconUrl } = await getStoreBrand(locale as Locale);
   return {
     metadataBase: new URL(siteUrl()),
     title: { default: t("title", { brand: name }), template: `%s · ${name}` },
     description: t("description"),
     applicationName: name,
+    ...(iconUrl ? { icons: { icon: [{ url: "/brand-icon/32", sizes: "32x32", type: "image/png" }], apple: [{ url: "/brand-icon/180", sizes: "180x180", type: "image/png" }] } } : {}),
+    appleWebApp: { capable: true, title: name, statusBarStyle: "default" },
   };
 }
 
