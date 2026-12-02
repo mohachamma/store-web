@@ -9,11 +9,28 @@ import { api } from "@/lib/api";
  */
 const SIZES = new Set(["32", "180", "192", "512", "192m", "512m"]);
 
-/** The tile colour of the icon (a pixel just inside its top edge); white when the icon has no solid tile. */
-async function tileColour(icon: Buffer): Promise<{ r: number; g: number; b: number; alpha: number }> {
-  const { data, info } = await sharp(icon).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const i = (Math.floor(info.height * 0.08) * info.width + Math.floor(info.width / 2)) * 4;
-  return data[i + 3]! > 200 ? { r: data[i]!, g: data[i + 1]!, b: data[i + 2]!, alpha: 1 } : { r: 255, g: 255, b: 255, alpha: 1 };
+type Rgba = { r: number; g: number; b: number; alpha: number };
+
+/**
+ * Colour to paint behind the icon on the phone's home screen (phones paint transparent corners black or white by themselves).
+ * - Icon with a solid square tile (no transparent corners): its own tile colour, so nothing shows around it.
+ * - Round / rounded icon (transparent corners): its second main colour (the lettering colour), so the round shape stays visible.
+ */
+async function backdrop(icon: Buffer): Promise<Rgba> {
+  const { data, info } = await sharp(icon).resize(48, 48, { fit: "fill", kernel: "nearest" }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const counts = new Map<string, { n: number; r: number; g: number; b: number }>();
+  for (let i = 0; i < info.width * info.height; i++) {
+    if (data[i * 4 + 3]! < 200) continue;
+    const r = data[i * 4]!, g = data[i * 4 + 1]!, b = data[i * 4 + 2]!;
+    const key = `${r >> 4}-${g >> 4}-${b >> 4}`;
+    const c = counts.get(key) ?? { n: 0, r, g, b };
+    c.n++;
+    counts.set(key, c);
+  }
+  const ranked = [...counts.values()].sort((x, y) => y.n - x.n);
+  const cornersTransparent = data[3]! < 128;
+  const pick = (cornersTransparent ? ranked[1] : ranked[0]) ?? ranked[0];
+  return pick ? { r: pick.r, g: pick.g, b: pick.b, alpha: 1 } : { r: 255, g: 255, b: 255, alpha: 1 };
 }
 
 /**
@@ -34,10 +51,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ size: s
 
   let png: Buffer;
   if (key === "180") {
-    png = await sharp(source).resize(size, size, { fit: "cover" }).flatten({ background: await tileColour(source) }).png().toBuffer();
+    png = await sharp(source).resize(size, size, { fit: "cover" }).flatten({ background: await backdrop(source) }).png().toBuffer();
   } else if (maskable) {
     // Android crops maskable icons to a circle or rounded square: keep the artwork inside the central safe zone.
-    const background = await tileColour(source);
+    const background = await backdrop(source);
     const inner = Math.round(size * 0.72);
     const art = await sharp(source).resize(inner, inner, { fit: "cover" }).flatten({ background }).png().toBuffer();
     png = await sharp({ create: { width: size, height: size, channels: 4, background } }).composite([{ input: art, gravity: "centre" }]).png().toBuffer();
