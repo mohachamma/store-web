@@ -83,6 +83,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 - [x] Ad attribution (2026-11-28): `AttributionCapture` keeps the ad tags of the link the visitor arrived with (`utm_source/medium/campaign/content`, or `fbclid` / `ttclid` / `gclid` as fallback) in this browser for 30 days (`src/lib/attribution.ts`, a visit without tags never erases them) and checkout sends them as `attribution` with the order, so the dashboard knows which ad each order came from (API 0.19.0). The privacy policy should mention it.
 - [x] Visitor address forwarding (2026-11-28): the checkout server action sends the visitor's IP (`x-real-ip` / `x-forwarded-for`) with the order, together with the shared secret `STOREFRONT_SECRET` (server-side env, same value as in store-api), so the API can keep a one-way "same connection" fingerprint (erased after 90 days). Nothing is sent when the secret is not set. The privacy policy should say so (API 0.21.0).
 
+- [x] Instant refresh (2026-12-02): API fetches carry the cache tag `api`; `POST /api/revalidate` (header `x-storefront-secret` = `STOREFRONT_SECRET`, same value as in store-api) drops the cache the moment the owner saves in the dashboard (API 0.22.0). Pages still expire by themselves after 60 s.
+
 ## Needs from API
 (Checkout endpoints `POST /orders/quote`, `POST /orders`, `GET /orders/{n}?token=`, `GET /shipping/wilayas`, `GET /shipping/wilayas/{code}/communes`, `GET /shipping/rules` exist since API 0.3.0.)
 Catalog endpoints, all with `?locale=ar|fr|en` returning localized names/descriptions; money as integer DZD.
