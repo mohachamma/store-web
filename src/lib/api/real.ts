@@ -9,7 +9,19 @@ async function get<R>(path: string, locale: Locale, params: Record<string, strin
   url.searchParams.set("locale", locale);
   for (const [k, v] of Object.entries(params)) if (v) url.searchParams.set(k, v);
   // Pages are cached for a minute at most; the API also tells /api/revalidate to drop the cache the moment the owner saves in the dashboard (tag "api").
-  const res = await fetch(url, opts.fresh ? { cache: "no-store" } : { next: { revalidate: 60, tags: ["api"] } });
+  const init: RequestInit = opts.fresh ? { cache: "no-store" } : { next: { revalidate: 60, tags: ["api"] } };
+  // A busy moment on the API (for example while the whole site is being built at once) answers 5xx: ask again a couple of times
+  // instead of failing the page or the deployment. Only successful answers are cached, so a failure is never kept.
+  let res!: Response;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      res = await fetch(url, init);
+      if (res.status < 500) break;
+    } catch (e) {
+      if (attempt === 2) throw e;
+    }
+    await new Promise((r) => setTimeout(r, 500 * (attempt + 1) ** 2));
+  }
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`API ${res.status} on ${path}`);
   return (await res.json()) as R;
