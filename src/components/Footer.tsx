@@ -10,6 +10,8 @@ export async function Footer() {
   const t = await getTranslations("footer");
   const locale = (await getLocale()) as Locale;
   const brand = await getStoreBrand(locale);
+  // Legal notice edited in the dashboard (independent store, trademarks belong to their owners): on every page.
+  const disclaimer = (await api.getSite(locale).catch(() => null))?.disclaimer ?? null;
   // Page titles come from the dashboard; unpublished pages simply do not appear.
   const pages = await api.getPages(locale).catch(() => []);
   const link = (slug: string) => {
@@ -35,6 +37,7 @@ export async function Footer() {
       <p className="border-t border-line py-5 text-center text-xs text-muted">
         {t("rights", { year: new Date().getFullYear(), brand: brand.name })}
       </p>
+      {disclaimer ? <p className="mx-auto max-w-3xl px-6 pb-6 text-center text-[11px] leading-relaxed text-muted">{disclaimer}</p> : null}
     </footer>
   );
 }

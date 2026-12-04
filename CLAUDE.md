@@ -89,6 +89,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Brand pages (2026-12-04): `/brands/{slug}` (logo + name from `GET /catalog/brands/{slug}`, its products from `GET /catalog/products?brand=slug` via `ShopView`), each logo of the home strip opens it (unless the brand has its own link), the product card and page show the brand name (page: link), Product JSON-LD `brand`, brand pages in the sitemap (API 0.24.0).
 
+- [x] Footer legal notice (2026-12-04): `GET /catalog/site` → `disclaimer` (edited in the dashboard, API 0.25.0) is shown under the copyright line in the footer, so on every page.
+
 ## Needs from API
 (Checkout endpoints `POST /orders/quote`, `POST /orders`, `GET /orders/{n}?token=`, `GET /shipping/wilayas`, `GET /shipping/wilayas/{code}/communes`, `GET /shipping/rules` exist since API 0.3.0.)
 Catalog endpoints, all with `?locale=ar|fr|en` returning localized names/descriptions; money as integer DZD.
