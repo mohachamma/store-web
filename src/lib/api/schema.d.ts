@@ -2466,7 +2466,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Announcement bar text */
+        /** Announcement bar text and the footer legal notice */
         get: {
             parameters: {
                 query?: never;
@@ -2523,7 +2523,7 @@ export interface paths {
                 };
             };
         };
-        /** Change the announcement bar text (all empty hides it) */
+        /** Change the announcement bar text (all empty hides it) and, when sent, the footer legal notice */
         put: {
             parameters: {
                 query?: never;
@@ -8866,6 +8866,7 @@ export interface components {
         };
         Site: {
             announcement: string | null;
+            disclaimer: string | null;
             brand: {
                 name: string;
                 logoUrl: string | null;
@@ -9331,6 +9332,7 @@ export interface components {
         };
         SiteContent: {
             announcement: components["schemas"]["OptionalI18n"];
+            disclaimer?: components["schemas"]["OptionalI18n"];
         };
         BrandSettings: {
             name: string;
