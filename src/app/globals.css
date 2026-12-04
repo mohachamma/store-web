@@ -169,6 +169,9 @@ body {
   }
 }
 .marquee-track {
+  /* Own GPU layer: the loop moves smoothly even while the page is busy. */
+  will-change: transform;
+  backface-visibility: hidden;
   animation-name: marquee;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
