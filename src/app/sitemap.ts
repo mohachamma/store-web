@@ -19,12 +19,13 @@ async function allProductSlugs(): Promise<string[]> {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const loc = routing.defaultLocale;
   const safe = async <T,>(p: Promise<T>, fallback: T) => p.catch(() => fallback);
-  const [women, men, collections, pages, products] = await Promise.all([
+  const [women, men, collections, pages, products, home] = await Promise.all([
     safe(api.getWomenPage(loc), null),
     safe(api.getMenPage(loc), null),
     safe(api.getCollections(loc), []),
     safe(api.getPages(loc), []),
     safe(allProductSlugs(), []),
+    safe(api.getHome(loc), null),
   ]);
 
   const paths: { path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" }[] = [
@@ -33,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(men?.enabled ? [{ path: "/men", priority: 0.9, changeFrequency: "daily" as const }] : []),
     { path: "/sale", priority: 0.8, changeFrequency: "daily" },
     ...collections.map((c) => ({ path: `/collections/${c.slug}`, priority: 0.8, changeFrequency: "weekly" as const })),
+    ...(home?.brands ?? []).map((b) => ({ path: `/brands/${b.slug}`, priority: 0.7, changeFrequency: "weekly" as const })),
     ...products.map((slug) => ({ path: `/products/${slug}`, priority: 0.7, changeFrequency: "weekly" as const })),
     { path: "/contact", priority: 0.4, changeFrequency: "monthly" },
     ...pages.map((p) => ({ path: `/legal/${p.slug}`, priority: 0.3, changeFrequency: "monthly" as const })),

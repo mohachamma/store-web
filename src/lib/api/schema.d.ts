@@ -331,6 +331,8 @@ export interface paths {
                     q?: string;
                     /** @description Category slug */
                     category?: string;
+                    /** @description Brand slug: only this brand's products */
+                    brand?: string;
                     size?: string;
                     /** @description Products for women (or men); unisex products appear in both */
                     audience?: "women" | "men";
@@ -383,6 +385,8 @@ export interface paths {
                     q?: string;
                     /** @description Category slug */
                     category?: string;
+                    /** @description Brand slug: only this brand's products */
+                    brand?: string;
                     size?: string;
                     /** @description Products for women (or men); unisex products appear in both */
                     audience?: "women" | "men";
@@ -611,6 +615,53 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["Brand"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalog/brands/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One brand with its number of published products (the products come from GET /catalog/products?brand=slug) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BrandPage"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
                     };
                 };
             };
@@ -8868,6 +8919,10 @@ export interface components {
             compareAtPrice: number | null;
             image: components["schemas"]["Image"];
             category: components["schemas"]["CategoryRef"];
+            brand: {
+                slug: string;
+                name: string;
+            } | null;
             isNew: boolean;
             colors: {
                 name: string;
@@ -8975,6 +9030,15 @@ export interface components {
             title: string;
             subtitle: string | null;
             products: components["schemas"]["ProductSummary"][];
+        };
+        BrandPage: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            name: string;
+            logo: components["schemas"]["Image"];
+            href: string | null;
+            productCount: number;
         };
         Wilaya: {
             code: number;

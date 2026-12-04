@@ -53,6 +53,7 @@ export default async function ProductPage({ params }: Props) {
       image: product.images.map((i) => absoluteUrl(i.url)),
       sku: product.slug,
       category: product.category.name,
+      ...(product.brand ? { brand: { "@type": "Brand", name: product.brand.name } } : {}),
       url: absoluteUrl(`/${locale}/products/${product.slug}`),
       offers: {
         "@type": "AggregateOffer",

@@ -300,5 +300,10 @@
     "olive": "Olive",
     "brown": "Marron",
     "purple": "Violet"
+  },
+  "brandPage": {
+    "eyebrow": "Marque",
+    "description": "Découvrez les produits {name} disponibles chez nous, avec livraison dans toutes les wilayas.",
+    "products": "Produits"
   }
 }

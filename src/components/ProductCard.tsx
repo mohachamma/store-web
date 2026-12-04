@@ -53,6 +53,7 @@ export function ProductCard({
       </div>
       </MaybeMorph>
       <div className="mt-2.5 space-y-1 px-0.5">
+        {product.brand ? <p className="truncate text-[10px] uppercase tracking-[0.14em] text-muted">{product.brand.name}</p> : null}
         <h3 className="label line-clamp-2">{product.name}</h3>
         <Price value={product.price} compareAt={product.compareAtPrice} className="text-[11px] text-muted" />
         <ColorDots colors={product.colors} />
