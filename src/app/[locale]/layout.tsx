@@ -39,7 +39,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: t("title", { brand: name }), template: `%s · ${name}` },
     description: t("description"),
     applicationName: name,
-    ...(iconUrl ? { icons: { icon: [{ url: "/brand-icon/32", sizes: "32x32", type: "image/png" }], apple: [{ url: "/brand-icon/180", sizes: "180x180", type: "image/png" }] } } : {}),
+    // Only the owner's icon is declared (no file-based favicon.ico: browsers could pick that one instead of it).
+    icons: iconUrl
+      ? { icon: [{ url: "/brand-icon/32", sizes: "32x32", type: "image/png" }], apple: [{ url: "/brand-icon/180", sizes: "180x180", type: "image/png" }] }
+      : { icon: [{ url: "/icon-default.svg", type: "image/svg+xml" }] },
     appleWebApp: { capable: true, title: name, statusBarStyle: "default" },
   };
 }
