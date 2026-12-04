@@ -9,6 +9,7 @@ import { cart } from "@/lib/cart";
 import { favorites, useFavorites } from "@/lib/favorites";
 import { colorLabel } from "@/lib/colors";
 import { formatDZD } from "@/lib/format";
+import { Link } from "@/i18n/navigation";
 import { HeartIcon } from "./icons";
 import { Price } from "./Price";
 
@@ -72,6 +73,7 @@ export function BuyPanel({ product, color, onColor }: { product: Product; color:
     <div className="relative z-10 -mt-6 rounded-t-[28px] bg-paper px-5 pb-6 pt-6 shadow-[0_-12px_30px_-20px_rgba(0,0,0,.25)] md:mt-0 md:rounded-none md:px-0 md:pt-2 md:shadow-none">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-1">
+          {product.brand ? <Link href={`/brands/${product.brand.slug}`} className="block truncate text-[10px] uppercase tracking-[0.14em] text-muted underline-offset-4 hover:underline">{product.brand.name}</Link> : null}
           <h1 className="label text-[13px]">{product.name}</h1>
           <Price value={variant?.price ?? product.price} compareAt={variant?.compareAtPrice ?? product.compareAtPrice} className="text-xs text-muted" />
         </div>

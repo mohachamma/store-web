@@ -9,7 +9,7 @@ import { AppLink } from "./AppLink";
 export function BrandsMarquee({ brands, strip }: { brands: Brand[]; strip: BrandsStrip }) {
   if (!strip.enabled || brands.length === 0) return null;
 
-  const logo = (b: Brand) => {
+  const logo = (b: Brand, link = true) => {
     const img = (
       <Image
         src={b.logo.url}
@@ -19,12 +19,14 @@ export function BrandsMarquee({ brands, strip }: { brands: Brand[]; strip: Brand
         className="h-10 w-auto max-w-[140px] object-contain opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0 md:h-12"
       />
     );
-    return b.href ? (
-      <AppLink href={b.href} className="block" aria-label={b.name}>
+    // Each logo opens its brand page, unless the owner gave the brand a link of its own.
+    const href = b.href ?? `/brands/${b.slug}`;
+    return !link ? (
+      img
+    ) : (
+      <AppLink href={href} className="block" aria-label={b.name}>
         {img}
       </AppLink>
-    ) : (
-      img
     );
   };
 
@@ -49,7 +51,7 @@ export function BrandsMarquee({ brands, strip }: { brands: Brand[]; strip: Brand
   );
 }
 
-function Moving({ brands, strip, logo }: { brands: Brand[]; strip: BrandsStrip; logo: (b: Brand) => React.ReactNode }) {
+function Moving({ brands, strip, logo }: { brands: Brand[]; strip: BrandsStrip; logo: (b: Brand, link?: boolean) => React.ReactNode }) {
   // Repeat the list so each half is wider than the screen, then render two identical halves for a seamless loop.
   const repeats = Math.max(1, Math.ceil(10 / brands.length));
   const half = Array.from({ length: repeats }, () => brands).flat();
@@ -57,7 +59,7 @@ function Moving({ brands, strip, logo }: { brands: Brand[]; strip: BrandsStrip; 
     <ul className="flex shrink-0 items-center gap-12 pe-12 md:gap-16 md:pe-16" aria-hidden={hidden || undefined}>
       {half.map((b, i) => (
         <li key={`${b.id}-${i}`} className="shrink-0">
-          {hidden ? <span className="pointer-events-none block">{logo({ ...b, href: null })}</span> : logo(b)}
+          {hidden ? <span className="pointer-events-none block">{logo(b, false)}</span> : logo(b)}
         </li>
       ))}
     </ul>

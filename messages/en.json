@@ -300,5 +300,10 @@
     "olive": "Olive",
     "brown": "Brown",
     "purple": "Purple"
+  },
+  "brandPage": {
+    "eyebrow": "Brand",
+    "description": "Discover the {name} products we carry, delivered to every wilaya.",
+    "products": "Products"
   }
 }

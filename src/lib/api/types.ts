@@ -22,6 +22,7 @@ export type HomeContent = S["Home"];
 export type CollectionPage = S["Collection"];
 export type SalePage = S["Sale"];
 export type SiteSettings = S["Site"];
+export type BrandPage = S["BrandPage"];
 export type Wilaya = S["Wilaya"];
 export type Commune = S["Commune"];
 export type ShippingRules = S["ShippingRules"];
@@ -57,6 +58,8 @@ export type SortKey = "newest" | "price_asc" | "price_desc" | "discount";
 export interface ProductQuery {
   q?: string;
   category?: string;
+  /** Brand slug: only this brand's products. */
+  brand?: string;
   /** Women\'s (or men\'s) products; unisex ones are included. */
   audience?: "women" | "men";
   size?: string;
@@ -77,6 +80,8 @@ export interface StoreApi {
   /** Filter options for a search + how many products match (sort / paging are ignored). */
   getFilters(query: ProductQuery, locale: Locale): Promise<CatalogFilters>;
   getRelated(slug: string, locale: Locale): Promise<ProductSummary[]>;
+  /** A brand and how many products it has; null when unknown or hidden. */
+  getBrandPage(slug: string, locale: Locale): Promise<BrandPage | null>;
   getSale(locale: Locale): Promise<SalePage>;
   getSite(locale: Locale): Promise<SiteSettings>;
   getWilayas(locale: Locale): Promise<Wilaya[]>;

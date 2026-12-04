@@ -67,7 +67,7 @@ async function getAuthed<R>(path: string, token: string, params: Record<string, 
 const num = (n?: number) => (n === undefined ? undefined : String(n));
 /** Query-string parameters for the list / filters endpoints (sort and paging only apply to the list). */
 function listParams(q: import("./types").ProductQuery, paged: boolean): Record<string, string | undefined> {
-  const p: Record<string, string | undefined> = { q: q.q, category: q.category, audience: q.audience, size: q.size, color: q.color, minPrice: num(q.minPrice), maxPrice: num(q.maxPrice) };
+  const p: Record<string, string | undefined> = { q: q.q, category: q.category, brand: q.brand, audience: q.audience, size: q.size, color: q.color, minPrice: num(q.minPrice), maxPrice: num(q.maxPrice) };
   if (paged) Object.assign(p, { sort: q.sort, limit: num(q.limit), offset: num(q.offset) });
   return p;
 }
@@ -80,6 +80,7 @@ export const realApi: StoreApi = {
   getProduct: (slug, locale) => get<Ret<"getProduct">>(`/catalog/products/${encodeURIComponent(slug)}`, locale),
   listProducts: (query, locale) => must(get<Ret<"listProducts">>("/catalog/products", locale, listParams(query, true))),
   getFilters: (query, locale) => must(get<Ret<"getFilters">>("/catalog/filters", locale, listParams(query, false))),
+  getBrandPage: (slug, locale) => get<Ret<"getBrandPage">>(`/catalog/brands/${encodeURIComponent(slug)}`, locale),
   getRelated: (slug, locale) => must(get<Ret<"getRelated">>(`/catalog/products/${encodeURIComponent(slug)}/related`, locale)),
   getSale: (locale) => must(get<Ret<"getSale">>("/catalog/sale", locale)),
   getSite: (locale) => must(get<Ret<"getSite">>("/catalog/site", locale)),

@@ -87,6 +87,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Store name + logo (2026-12-02): `GET /catalog/site` → `brand {name, logoUrl}` (edited in the dashboard, API 0.23.0). `BrandProvider` (layout) feeds the header `Wordmark` (logo image, or the name as text), the footer, page titles (`getStoreBrand`) and Open Graph / JSON-LD names. `src/config/brand.ts` is only the fallback. App icon (2026-12-02): `brand.iconUrl` → `/brand-icon/{32,180,192,512}` (PNG made with `sharp` from the owner's upload) for the browser tab, iPhone home screen and the web manifest (`src/app/manifest.ts`); none uploaded = the default icon.
 
+- [x] Brand pages (2026-12-04): `/brands/{slug}` (logo + name from `GET /catalog/brands/{slug}`, its products from `GET /catalog/products?brand=slug` via `ShopView`), each logo of the home strip opens it (unless the brand has its own link), the product card and page show the brand name (page: link), Product JSON-LD `brand`, brand pages in the sitemap (API 0.24.0).
+
 ## Needs from API
 (Checkout endpoints `POST /orders/quote`, `POST /orders`, `GET /orders/{n}?token=`, `GET /shipping/wilayas`, `GET /shipping/wilayas/{code}/communes`, `GET /shipping/rules` exist since API 0.3.0.)
 Catalog endpoints, all with `?locale=ar|fr|en` returning localized names/descriptions; money as integer DZD.

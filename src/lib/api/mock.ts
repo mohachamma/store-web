@@ -105,6 +105,12 @@ function toCategory(slug: string, locale: Locale): Category {
 
 const MOCK_HEX: Record<string, string> = { black: "#111111", cream: "#f1e9d8", sand: "#c9ad82", stone: "#bdb3a2", charcoal: "#3a3a3a", denim: "#4a6fa5", olive: "#6b6b3a", white: "#ffffff", red: "#c0392b" };
 
+/** Mock products take a brand in turn, so the brand pages can be tried without the API. */
+const brandOf = (slug: string) => {
+  const [bslug, bname] = brandSeeds[[...slug].reduce((n, ch) => n + ch.charCodeAt(0), 0) % brandSeeds.length]!;
+  return { slug: bslug, name: bname };
+};
+
 function toProduct(s: Seed, locale: Locale): Product {
   const sizes = s.shoes ? SHOES : APPAREL;
   const name = s.name[locale];
@@ -112,6 +118,7 @@ function toProduct(s: Seed, locale: Locale): Product {
     id: `p_${s.slug}`,
     slug: s.slug,
     name,
+    brand: brandOf(s.slug),
     price: s.price,
     compareAtPrice: s.compareAt ?? null,
     image: img(s.art, 1, name),
@@ -141,6 +148,7 @@ const summary = (p: Product): ProductSummary => ({
   compareAtPrice: p.compareAtPrice,
   image: p.image,
   category: p.category,
+  brand: p.brand,
   isNew: p.isNew,
   colors: [...new Map(p.variants.filter((v) => v.color).map((v) => [v.color, { name: v.color, hex: v.colorHex }])).values()],
 });
@@ -240,6 +248,7 @@ function filterMock(query: ProductQuery, locale: Locale): Product[] {
   const needle = query.q?.trim().toLowerCase();
   const list = all(locale)
     .filter((p) => !query.category || p.category.slug === query.category)
+    .filter((p) => !query.brand || p.brand?.slug === query.brand)
     .filter((p) => !query.audience || (query.audience === "women" ? !MEN.has(p.slug) : !WOMEN.has(p.slug)))
     .filter((p) => !needle || p.name.toLowerCase().includes(needle) || p.category.name.toLowerCase().includes(needle) || p.slug.includes(needle))
     .filter((p) => query.minPrice === undefined || p.price >= query.minPrice)
@@ -348,6 +357,10 @@ export const mockApi: StoreApi = {
     });
   },
 
+  getBrandPage: (slug) => {
+    const b = brands().find((x) => x.slug === slug);
+    return delay(b ? { id: b.id, slug: b.slug, name: b.name, logo: b.logo, href: b.href, productCount: all("fr").filter((x) => x.brand?.slug === slug).length } : null);
+  },
   getRelated: (slug, locale) => {
     const current = seeds.find((s) => s.slug === slug);
     return delay(
