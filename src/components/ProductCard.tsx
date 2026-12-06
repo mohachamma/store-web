@@ -1,12 +1,18 @@
+"use client";
+
 import Image from "next/image";
-import { ViewTransition } from "react";
+import { useState, ViewTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { ProductSummary } from "@/lib/api/types";
 import { ColorDots } from "./ColorDots";
 import { Price } from "./Price";
 
-/** Shared product card: photo on light grey, small bold uppercase name, price. */
+/**
+ * Shared product card: photo on light grey, small bold uppercase name, price, color dots.
+ * Tapping a dot swaps the photo to the first one the owner linked to that color, and the card then opens the
+ * product page on that color (`?color=`).
+ */
 export function ProductCard({
   product,
   size = "row",
@@ -24,16 +30,20 @@ export function ProductCard({
     product.compareAtPrice && product.compareAtPrice > product.price
       ? Math.round((1 - product.price / product.compareAtPrice) * 100)
       : 0;
+  const [picked, setPicked] = useState<string | null>(null);
+  const pickedColor = picked ? product.colors.find((c) => c.name === picked) : undefined;
+  const photo = pickedColor?.image ?? product.image.url;
+  const href = picked ? `/products/${product.slug}?color=${encodeURIComponent(picked)}` : `/products/${product.slug}`;
+  const canPick = product.colors.length > 1 && product.colors.some((c) => c.image);
 
   return (
-    <Link
-      href={`/products/${product.slug}`}
-      className={`group block ${size === "row" ? "w-[38vw] max-w-[210px] shrink-0 snap-start md:w-[200px]" : ""}`}
-    >
+    <div className={size === "row" ? "w-[38vw] max-w-[210px] shrink-0 snap-start md:w-[200px]" : ""}>
+    <Link href={href} className="group block">
       <MaybeMorph name={morph ? `product-${product.slug}` : null}>
       <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-mist transition-transform duration-200 ease-out group-active:scale-[.96]">
         <Image
-          src={product.image.url}
+          key={photo}
+          src={photo}
           alt={product.image.alt}
           fill
           priority={priority}
@@ -56,9 +66,16 @@ export function ProductCard({
         {product.brand ? <p className="truncate text-[10px] uppercase tracking-[0.14em] text-muted">{product.brand.name}</p> : null}
         <h3 className="label line-clamp-2">{product.name}</h3>
         <Price value={product.price} compareAt={product.compareAtPrice} className="text-[11px] text-muted" />
-        <ColorDots colors={product.colors} />
       </div>
     </Link>
+      <div className="px-0.5">
+        {canPick ? (
+          <ColorDots colors={product.colors} active={picked} onPick={(name) => setPicked((cur) => (cur === name ? null : name))} />
+        ) : (
+          <ColorDots colors={product.colors} />
+        )}
+      </div>
+    </div>
   );
 }
 

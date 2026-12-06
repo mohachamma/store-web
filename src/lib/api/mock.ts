@@ -124,7 +124,7 @@ function toProduct(s: Seed, locale: Locale): Product {
     image: img(s.art, 1, name),
     category: toCategory(s.category, locale),
     isNew: Boolean(s.isNew),
-    colors: [{ name: s.art.split("-")[1] ?? "default", hex: MOCK_HEX[s.art.split("-")[1] ?? ""] ?? null }],
+    colors: [{ name: s.art.split("-")[1] ?? "default", hex: MOCK_HEX[s.art.split("-")[1] ?? ""] ?? null, image: null }],
     description: s.description[locale],
     images: [1, 2, 3].map((n) => ({ ...img(s.art, n, name), color: null })),
     sizes,
@@ -150,7 +150,7 @@ const summary = (p: Product): ProductSummary => ({
   category: p.category,
   brand: p.brand,
   isNew: p.isNew,
-  colors: [...new Map(p.variants.filter((v) => v.color).map((v) => [v.color, { name: v.color, hex: v.colorHex }])).values()],
+  colors: [...new Map(p.variants.filter((v) => v.color).map((v) => [v.color, { name: v.color, hex: v.colorHex, image: p.images.find((i) => i.color === v.color)?.url ?? null }])).values()],
 });
 
 const all = (locale: Locale) => seeds.map((s) => toProduct(s, locale));
