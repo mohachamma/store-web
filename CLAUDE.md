@@ -91,6 +91,7 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Footer legal notice (2026-12-04): `GET /catalog/site` → `disclaimer` (edited in the dashboard, API 0.25.0) is shown under the copyright line in the footer, so on every page.
 - [x] Brands strip stutter fix (2026-12-04): logos sit in fixed-size boxes and load eagerly, and the moving track has its own GPU layer, so the strip's width never changes while logos load (that change made the loop jump now and then).
+- [x] Photo per color on cards (2026-12-06): tapping a color dot on a product card (home, shop, collections, sale, favorites) swaps the card photo to the first photo the owner linked to that color (`ProductSummary.colors[].image`, API 0.28.0) and the card then opens the product page on that color (`?color=`, read by `ProductView` after hydration). Dots are buttons only when the product has 2+ colors with a linked photo.
 
 
 ## Needs from API
