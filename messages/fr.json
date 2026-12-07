@@ -305,5 +305,12 @@
     "eyebrow": "Marque",
     "description": "Découvrez les produits {name} disponibles chez nous, avec livraison dans toutes les wilayas.",
     "products": "Produits"
+  },
+  "departments": {
+    "boys": "Garçon",
+    "girls": "Fille",
+    "breadcrumb": "Fil d'Ariane",
+    "all": "Tout",
+    "subcategories": "Rayons"
   }
 }

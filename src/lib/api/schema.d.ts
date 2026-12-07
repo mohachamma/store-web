@@ -329,13 +329,13 @@ export interface paths {
                     locale?: "ar" | "fr" | "en";
                     /** @description Search in product names (any language) */
                     q?: string;
-                    /** @description Category slug */
+                    /** @description Category slug (its sub-categories are included) */
                     category?: string;
                     /** @description Brand slug: only this brand's products */
                     brand?: string;
                     size?: string;
-                    /** @description Products for women (or men); unisex products appear in both */
-                    audience?: "women" | "men";
+                    /** @description Department: women / men (unisex products appear in both), kids (boys + girls + kids), boys or girls (kids products appear in both) */
+                    audience?: "women" | "men" | "kids" | "boys" | "girls";
                     color?: string;
                     minPrice?: number | null;
                     maxPrice?: number | null;
@@ -383,13 +383,13 @@ export interface paths {
                     locale?: "ar" | "fr" | "en";
                     /** @description Search in product names (any language) */
                     q?: string;
-                    /** @description Category slug */
+                    /** @description Category slug (its sub-categories are included) */
                     category?: string;
                     /** @description Brand slug: only this brand's products */
                     brand?: string;
                     size?: string;
-                    /** @description Products for women (or men); unisex products appear in both */
-                    audience?: "women" | "men";
+                    /** @description Department: women / men (unisex products appear in both), kids (boys + girls + kids), boys or girls (kids products appear in both) */
+                    audience?: "women" | "men" | "kids" | "boys" | "girls";
                     color?: string;
                     minPrice?: number | null;
                     maxPrice?: number | null;
@@ -579,6 +579,46 @@ export interface paths {
                             image: components["schemas"]["Image"] | null;
                             productCount: number;
                         })[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalog/category-tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The category tree of a department (or the whole shop), in tree order: each category right before its sub-categories. Categories without a published product there (counting their sub-categories) are left out, so are hidden ones and everything under them. */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Language of names and descriptions. Falls back to Arabic when a translation is missing. */
+                    locale?: "ar" | "fr" | "en";
+                    audience?: "women" | "men" | "kids" | "boys" | "girls";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CategoryNode"][];
                     };
                 };
             };
@@ -1339,6 +1379,45 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["MenPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalog/kids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Texts and cover image of the Kids' page (its products come from GET /catalog/products?audience=kids, or boys / girls) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Language of names and descriptions. Falls back to Arabic when a translation is missing. */
+                    locale?: "ar" | "fr" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KidsPage"];
                     };
                 };
             };
@@ -3108,7 +3187,74 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete an order for good (owner's choice). A pending or confirmed order first gives its stock back; a used discount code gets its use back. Nothing is sent to the delivery company. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderDeleted"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not allowed in the current status */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -3323,6 +3469,8 @@ export interface paths {
                 query?: {
                     /** @description Language of names and descriptions. Falls back to Arabic when a translation is missing. */
                     locale?: "ar" | "fr" | "en";
+                    /** @description Comma list of the lists to compute: `topProducts`, `lowStock`. Omitted = both (old behaviour); empty = none (they come back as []). */
+                    include?: string;
                 };
                 header?: never;
                 path?: never;
@@ -3337,6 +3485,259 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["AdminOverview"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not allowed in the current status */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stats/top-products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Best sellers of the last 30 days (loaded only when the owner opens the section) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Language of names and descriptions. Falls back to Arabic when a translation is missing. */
+                    locale?: "ar" | "fr" | "en";
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminTopProduct"][];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not allowed in the current status */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stats/low-stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published products with at least one variant at 3 pieces or fewer — names only, one row per product (tap one to see its stock) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Language of names and descriptions. Falls back to Arabic when a translation is missing. */
+                    locale?: "ar" | "fr" | "en";
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminLowStockProduct"][];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not allowed in the current status */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stats/low-stock/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stock left of one product, per color and size (every variant, sizes in order) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    productId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminStockLeft"][];
                     };
                 };
                 /** @description Missing or invalid token */
@@ -3566,7 +3967,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** All categories (including hidden) in display order */
+        /** All categories (including hidden) in tree order: each category comes right before its sub-categories */
         get: {
             parameters: {
                 query?: never;
@@ -3633,7 +4034,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Add a category (appended at the end) */
+        /** Add a category (appended at the end of its parent's sub-categories) */
         post: {
             parameters: {
                 query?: never;
@@ -3872,7 +4273,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Move a category one step earlier (-1) or later (+1) */
+        /** Move a category one step earlier (-1) or later (+1) among its sister categories */
         post: {
             parameters: {
                 query?: never;
@@ -4361,7 +4762,7 @@ export interface paths {
                     q?: string;
                     categoryId?: string;
                     status?: "published" | "draft";
-                    audience?: "women" | "men" | "unisex";
+                    audience?: "women" | "men" | "unisex" | "boys" | "girls" | "kids";
                     limit?: number;
                     offset?: number | null;
                 };
@@ -4734,7 +5135,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Set who several products are for (women / men / unisex) at once */
+        /** Set who several products are for (women / men / unisex / boys / girls / kids) at once */
         post: {
             parameters: {
                 query?: never;
@@ -4747,7 +5148,7 @@ export interface paths {
                     "application/json": {
                         ids: string[];
                         /** @enum {string} */
-                        audience: "women" | "men" | "unisex";
+                        audience: "women" | "men" | "unisex" | "boys" | "girls" | "kids";
                     };
                 };
             };
@@ -6461,7 +6862,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Net profit for a period (default: this month, Algeria time). Counts parcels by the day they were delivered or returned: sales + delivery fees collected − product cost − delivery cost − card fees − losses on returns − expenses. */
+        /** Net profit for a period (default: this month, Algeria time). Counts parcels by the day they were delivered or returned: sales (website + shop) + delivery fees collected − product cost − delivery cost − card fees − losses on returns − expenses. */
         get: {
             parameters: {
                 query?: {
@@ -6526,6 +6927,250 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/store-sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shop sales of one day (default: today, Algeria time) with the day's totals */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Language of names and descriptions. Falls back to Arabic when a translation is missing. */
+                    locale?: "ar" | "fr" | "en";
+                    date?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StoreSaleDay"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not enough stock */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Record a sale made in the shop: takes the pieces out of stock (409 out_of_stock when there are not enough) */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description Language of names and descriptions. Falls back to Arabic when a translation is missing. */
+                    locale?: "ar" | "fr" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["StoreSaleInput"];
+                };
+            };
+            responses: {
+                /** @description Recorded */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StoreSale"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not enough stock */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/store-sales/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a shop sale entered by mistake: the pieces go back to stock (if the variant still exists) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                            stockRestored: boolean;
+                        };
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not enough stock */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -8749,6 +9394,138 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/kids-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Kids' page texts, cover image and visibility */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminKidsPage"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Save the Kids' page (switch it off to hide the page and its menu link) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminKidsPage"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+                /** @description Missing or invalid token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not an admin */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid input */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/pages": {
         parameters: {
             query?: never;
@@ -9360,6 +10137,9 @@ export interface components {
         };
         Product: components["schemas"]["ProductSummary"] & {
             description: string;
+            /** @enum {string} */
+            audience: "women" | "men" | "unisex" | "boys" | "girls" | "kids";
+            categoryPath: components["schemas"]["CategoryRef"][];
             images: (components["schemas"]["Image"] & {
                 color: string | null;
             })[];
@@ -9381,6 +10161,14 @@ export interface components {
             title: string;
             subtitle: string | null;
             products: components["schemas"]["ProductSummary"][];
+        };
+        CategoryNode: {
+            slug: string;
+            name: string;
+            parentSlug: string | null;
+            depth: number;
+            productCount: number;
+            image: components["schemas"]["Image"] | null;
         };
         BrandPage: {
             /** Format: uuid */
@@ -9549,6 +10337,15 @@ export interface components {
             } | null;
         };
         MenPage: {
+            enabled: boolean;
+            title: string;
+            subtitle: string | null;
+            heroImage: {
+                url: string;
+                alt: string;
+            } | null;
+        };
+        KidsPage: {
             enabled: boolean;
             title: string;
             subtitle: string | null;
@@ -9773,6 +10570,11 @@ export interface components {
             /** @description Only in the answer to 'confirm': a WhatsApp link with the tracking number and page already typed for the customer (his phone is erased right after, so this is the only chance) */
             whatsappTrackingUrl: string | null;
         };
+        OrderDeleted: {
+            /** @enum {boolean} */
+            ok: true;
+            stockRestored: boolean;
+        };
         AdminOverview: {
             newOrdersToday: number;
             revenue: {
@@ -9805,6 +10607,27 @@ export interface components {
                 image: string;
             }[];
         };
+        AdminTopProduct: {
+            id: string;
+            name: string;
+            image: string;
+            unitsSold: number;
+            revenue: number;
+        };
+        AdminLowStockProduct: {
+            productId: string;
+            name: string;
+            image: string;
+            lowVariants: number;
+            soldOutVariants: number;
+            minStock: number;
+        };
+        AdminStockLeft: {
+            variantId: string;
+            color: string;
+            size: string;
+            stock: number;
+        };
         AdminEvents: {
             unreadCount: number;
             items: {
@@ -9825,6 +10648,9 @@ export interface components {
             imageUrl: string | null;
             isActive: boolean;
             productCount: number;
+            /** Format: uuid */
+            parentId: string | null;
+            depth: number;
         };
         CategoryInput: {
             name: components["schemas"]["I18n"];
@@ -9832,6 +10658,8 @@ export interface components {
             imageUrl: string | null;
             /** @default true */
             isActive: boolean;
+            /** Format: uuid */
+            parentId?: string | null;
         };
         AdminCollection: {
             /** Format: uuid */
@@ -9866,7 +10694,7 @@ export interface components {
             isPublished: boolean;
             isNew: boolean;
             /** @enum {string} */
-            audience: "women" | "men" | "unisex";
+            audience: "women" | "men" | "unisex" | "boys" | "girls" | "kids";
             price: number | null;
             compareAtPrice: number | null;
             totalStock: number;
@@ -9890,7 +10718,7 @@ export interface components {
             isPublished: boolean;
             isNew: boolean;
             /** @enum {string} */
-            audience: "women" | "men" | "unisex";
+            audience: "women" | "men" | "unisex" | "boys" | "girls" | "kids";
             images: {
                 url: string;
                 color: string | null;
@@ -9926,7 +10754,7 @@ export interface components {
              * @default unisex
              * @enum {string}
              */
-            audience: "women" | "men" | "unisex";
+            audience: "women" | "men" | "unisex" | "boys" | "girls" | "kids";
             /** @default [] */
             images: string[];
             imageColors?: (string | null)[];
@@ -10107,6 +10935,15 @@ export interface components {
                 /** @description Cost of returned goods that cannot be resold (only when the setting says so) */
                 lostGoods: number;
             };
+            /** @description Sales recorded in the physical shop (counted by the day they were sold) */
+            inStore: {
+                entries: number;
+                units: number;
+                /** @description Money taken in the physical shop */
+                sales: number;
+                productCost: number;
+                itemsWithoutCost: number;
+            };
             expenses: {
                 total: number;
                 byCategory: {
@@ -10137,6 +10974,46 @@ export interface components {
                 /** @description Before ads, other expenses and card fees */
                 profit: number;
             }[];
+        };
+        StoreSaleDay: {
+            date: string;
+            /** @description Sales of that day (Algeria time), newest first */
+            items: components["schemas"]["StoreSale"][];
+            totals: {
+                entries: number;
+                units: number;
+                amount: number;
+            };
+        };
+        StoreSale: {
+            /** Format: uuid */
+            id: string;
+            /** @description ISO date-time of the sale */
+            soldAt: string;
+            /** Format: uuid */
+            productId: string | null;
+            productName: string;
+            image: string | null;
+            color: string;
+            size: string;
+            quantity: number;
+            unitPrice: number;
+            total: number;
+            note: string | null;
+        };
+        StoreSaleInput: {
+            /** Format: uuid */
+            variantId: string;
+            /** @default 1 */
+            quantity: number;
+            /** @description Price of one piece; omitted = the variant's current price */
+            unitPrice?: number;
+            /**
+             * Format: date-time
+             * @description When it was sold; omitted = now
+             */
+            soldAt?: string;
+            note?: string | null;
         };
         AdsReport: {
             from: string;
@@ -10356,6 +11233,12 @@ export interface components {
             heroUrl: string | null;
         };
         AdminMenPage: {
+            enabled: boolean;
+            title: components["schemas"]["I18n"];
+            subtitle: components["schemas"]["OptionalI18n"];
+            heroUrl: string | null;
+        };
+        AdminKidsPage: {
             enabled: boolean;
             title: components["schemas"]["I18n"];
             subtitle: components["schemas"]["OptionalI18n"];

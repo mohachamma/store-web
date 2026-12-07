@@ -37,6 +37,10 @@ export type FavoriteList = S["FavoriteList"];
 export type MyOrder = S["MyOrder"];
 export type WomenPage = S["WomenPage"];
 export type MenPage = S["MenPage"];
+export type KidsPage = S["KidsPage"];
+export type CategoryNode = S["CategoryNode"];
+/** A storefront department (Kids is split into boys and girls). */
+export type Department = "women" | "men" | "kids" | "boys" | "girls";
 export type CollectionLink = S["CollectionLinks"][number];
 export type PageLink = S["PageLinks"][number];
 export type InfoPage = S["InfoPage"];
@@ -60,8 +64,8 @@ export interface ProductQuery {
   category?: string;
   /** Brand slug: only this brand's products. */
   brand?: string;
-  /** Women\'s (or men\'s) products; unisex ones are included. */
-  audience?: "women" | "men";
+  /** Department: women / men (unisex included), kids (boys + girls), boys or girls (kids items included). */
+  audience?: Department;
   size?: string;
   color?: string;
   minPrice?: number;
@@ -99,6 +103,9 @@ export interface StoreApi {
   getCollections(locale: Locale): Promise<CollectionLink[]>;
   getWomenPage(locale: Locale): Promise<WomenPage>;
   getMenPage(locale: Locale): Promise<MenPage>;
+  getKidsPage(locale: Locale): Promise<KidsPage>;
+  /** Category tree of a department (tree order; only categories with products there). */
+  getCategoryTree(audience: Department | undefined, locale: Locale): Promise<CategoryNode[]>;
   getPages(locale: Locale): Promise<PageLink[]>;
   getPage(slug: string, locale: Locale): Promise<InfoPage | null>;
   getStoreInfo(locale: Locale): Promise<StoreInfo>;

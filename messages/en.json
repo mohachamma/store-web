@@ -305,5 +305,12 @@
     "eyebrow": "Brand",
     "description": "Discover the {name} products we carry, delivered to every wilaya.",
     "products": "Products"
+  },
+  "departments": {
+    "boys": "Boys",
+    "girls": "Girls",
+    "breadcrumb": "Breadcrumb",
+    "all": "All",
+    "subcategories": "Departments"
   }
 }
