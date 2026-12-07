@@ -126,6 +126,8 @@ function toProduct(s: Seed, locale: Locale): Product {
     isNew: Boolean(s.isNew),
     colors: [{ name: s.art.split("-")[1] ?? "default", hex: MOCK_HEX[s.art.split("-")[1] ?? ""] ?? null, image: null }],
     description: s.description[locale],
+    audience: WOMEN.has(s.slug) ? "women" : MEN.has(s.slug) ? "men" : "unisex",
+    categoryPath: [toCategory(s.category, locale)],
     images: [1, 2, 3].map((n) => ({ ...img(s.art, n, name), color: null })),
     sizes,
     variants: sizes.map((size, i) => ({
@@ -249,7 +251,7 @@ function filterMock(query: ProductQuery, locale: Locale): Product[] {
   const list = all(locale)
     .filter((p) => !query.category || p.category.slug === query.category)
     .filter((p) => !query.brand || p.brand?.slug === query.brand)
-    .filter((p) => !query.audience || (query.audience === "women" ? !MEN.has(p.slug) : !WOMEN.has(p.slug)))
+    .filter((p) => !query.audience || (query.audience === "women" ? !MEN.has(p.slug) : query.audience === "men" ? !WOMEN.has(p.slug) : false)) // no kids items in the sample catalog
     .filter((p) => !needle || p.name.toLowerCase().includes(needle) || p.category.name.toLowerCase().includes(needle) || p.slug.includes(needle))
     .filter((p) => query.minPrice === undefined || p.price >= query.minPrice)
     .filter((p) => query.maxPrice === undefined || p.price <= query.maxPrice)
@@ -430,6 +432,12 @@ export const mockApi: StoreApi = {
 
   getCollections: async (locale) => [{ slug: "winter", title: { ar: "تشكيلة الشتاء", fr: "Collection hiver", en: "Winter Collection" }[locale] }],
   getMenPage: async (locale) => ({ enabled: true, title: { ar: "رجال", fr: "Homme", en: "Men" }[locale], subtitle: { ar: "أحدث ملابس الرجال", fr: "Les dernières nouveautés pour lui", en: "The latest for him" }[locale], heroImage: null }),
+  getKidsPage: async (locale) => ({ enabled: true, title: { ar: "أطفال", fr: "Enfant", en: "Kids" }[locale], subtitle: { ar: "ملابس الأولاد والبنات", fr: "Garçon et fille", en: "Boys and girls" }[locale], heroImage: null }),
+  getCategoryTree: async (audience, locale) => {
+    const counts = new Map<string, number>();
+    for (const p of filterMock({ audience }, locale)) counts.set(p.category.slug, (counts.get(p.category.slug) ?? 0) + 1);
+    return delay(Object.keys(categories).filter((slug) => counts.has(slug)).map((slug) => ({ slug, name: toCategory(slug, locale).name, parentSlug: null, depth: 0, productCount: counts.get(slug)!, image: null })));
+  },
   getWomenPage: async (locale) => ({ enabled: true, title: { ar: "نساء", fr: "Femme", en: "Women" }[locale], subtitle: { ar: "أحدث ملابس النساء", fr: "Les dernières nouveautés pour elle", en: "The latest for her" }[locale], heroImage: null }),
   getPages: async () => PAGES.map(({ slug, title }) => ({ slug, title })),
   getPage: async (slug) => {

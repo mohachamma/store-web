@@ -6,6 +6,9 @@ import { Header } from "@/components/Header";
 import { ProductCard } from "@/components/ProductCard";
 import { Row } from "@/components/Row";
 import { JsonLd } from "@/components/JsonLd";
+import { Breadcrumbs, type Crumb } from "@/components/Breadcrumbs";
+import { departmentPage } from "@/components/DepartmentPage";
+import { categoryHref, departmentOf, DEPT_PATH } from "@/lib/departments";
 import { absoluteUrl, pageMetadata } from "@/config/site";
 import { routing, type Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
@@ -41,6 +44,23 @@ export default async function ProductPage({ params }: Props) {
   ]);
   if (!product) notFound();
 
+  // Accueil › Homme › Vestes › Doudounes › <product> (unisex items have no department: their categories open the shop)
+  const dept = departmentOf(product.audience);
+  const [tNav, tDept, deptPage] = await Promise.all([
+    getTranslations("nav"),
+    getTranslations("departments"),
+    dept ? departmentPage(dept, locale).catch(() => null) : null,
+  ]);
+  const inDept = dept && deptPage?.enabled ? dept : null;
+  const crumbs: Crumb[] = [{ label: tNav("home"), href: "/" }];
+  if (inDept && deptPage) {
+    crumbs.push({ label: deptPage.title, href: DEPT_PATH[inDept === "boys" || inDept === "girls" ? "kids" : inDept] });
+    if (inDept === "boys" || inDept === "girls") crumbs.push({ label: tDept(inDept), href: DEPT_PATH[inDept] });
+  }
+  const path = product.categoryPath.length ? product.categoryPath : [product.category];
+  path.forEach((c, i) => crumbs.push({ label: c.name, href: inDept ? categoryHref(inDept, path.slice(0, i + 1)) : `/search?category=${encodeURIComponent(c.slug)}` }));
+  crumbs.push({ label: product.name });
+
   // Structured data (price, availability, category) so search results can show the product with its price.
   const prices = product.variants.map((v) => v.price);
   const inStock = product.variants.some((v) => v.stock > 0);
@@ -64,14 +84,6 @@ export default async function ProductPage({ params }: Props) {
         availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       },
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: product.category.name, item: absoluteUrl(`/${locale}/search?category=${product.category.slug}`) },
-        { "@type": "ListItem", position: 2, name: product.name, item: absoluteUrl(`/${locale}/products/${product.slug}`) },
-      ],
-    },
   ];
 
   return (
@@ -80,7 +92,7 @@ export default async function ProductPage({ params }: Props) {
       <Header variant="detail" />
       <main>
         <div className="mx-auto grid max-w-6xl md:grid-cols-[1.15fr_1fr] md:gap-12 md:px-6 md:pt-4">
-          <ProductView product={product} />
+          <ProductView product={product} breadcrumb={<Breadcrumbs items={crumbs} className="mb-3" />} />
         </div>
         {related.length ? (
           <div className="mt-6">

@@ -14,7 +14,7 @@ import { HeartIcon } from "./icons";
 import { Price } from "./Price";
 
 /** Name, price, black pill "Add to cart", round size chips and description. */
-export function BuyPanel({ product, color, onColor }: { product: Product; color: string | null; onColor: (c: string) => void }) {
+export function BuyPanel({ product, color, onColor, breadcrumb }: { product: Product; color: string | null; onColor: (c: string) => void; /** Accueil › Homme › Vestes… (rendered on the server). */ breadcrumb?: React.ReactNode }) {
   const t = useTranslations("product");
   const tc = useTranslations("colors");
   const locale = useLocale() as Locale;
@@ -71,6 +71,7 @@ export function BuyPanel({ product, color, onColor }: { product: Product; color:
 
   return (
     <div className="relative z-10 -mt-6 rounded-t-[28px] bg-paper px-5 pb-6 pt-6 shadow-[0_-12px_30px_-20px_rgba(0,0,0,.25)] md:mt-0 md:rounded-none md:px-0 md:pt-2 md:shadow-none">
+      {breadcrumb}
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-1">
           {product.brand ? <Link href={`/brands/${product.brand.slug}`} className="block truncate text-[10px] uppercase tracking-[0.14em] text-muted underline-offset-4 hover:underline">{product.brand.name}</Link> : null}

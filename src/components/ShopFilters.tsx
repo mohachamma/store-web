@@ -24,7 +24,7 @@ const on = "border-ink bg-ink text-paper";
 const off = "border-line hover:border-ink";
 
 /** Filter bar for the shop page. The whole state lives in the URL, so results are shareable and the server renders them. */
-export function ShopFilters({ filters, state, basePath = "/search" }: { filters: CatalogFilters; state: ShopState; basePath?: string }) {
+export function ShopFilters({ filters, state, basePath = "/search", categoryChips = true }: { filters: CatalogFilters; state: ShopState; basePath?: string; /** false on department / category pages, which link to their sub-categories instead. */ categoryChips?: boolean }) {
   const t = useTranslations("search");
   const tc = useTranslations("colors");
   const locale = useLocale() as Locale;
@@ -55,7 +55,7 @@ export function ShopFilters({ filters, state, basePath = "/search" }: { filters:
 
   return (
     <div className="space-y-3" aria-busy={pending}>
-      {filters.categories.length > 1 || state.category ? (
+      {categoryChips && (filters.categories.length > 1 || state.category) ? (
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0" role="group" aria-label={t("categories")}>
           <button type="button" className={`${chip} ${!state.category ? on : off}`} onClick={() => go({ category: undefined })}>
             {t("all")}

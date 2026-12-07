@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
-import type { ProductQuery, SortKey } from "@/lib/api/types";
+import type { Department, ProductQuery, SortKey } from "@/lib/api/types";
 import { ProductCard } from "./ProductCard";
 import { ShopFilters } from "./ShopFilters";
 
@@ -13,12 +13,12 @@ export type ShopParams = { q?: string; category?: string; size?: string; color?:
 
 const int = (v?: string) => (v && /^\d{1,9}$/.test(v) ? Number(v) : undefined);
 
-/** Product grid with category chips, filters, sort and paging — shared by the shop (/search) and the Women's page (/women). */
-export async function ShopView({ locale, raw, basePath, audience, brand, heading, headingAs = "h1" }: { locale: Locale; raw: ShopParams; basePath: string; audience?: "women" | "men"; /** Brand slug: only this brand's products (the brand page). */ brand?: string; heading?: string; /** "h2" when the page already has its own h1 (e.g. the Women's page cover). */ headingAs?: "h1" | "h2" }) {
+/** Product grid with category chips, filters, sort and paging — shared by the shop (/search), the brand pages and the department / category pages (/men/vestes…). */
+export async function ShopView({ locale, raw, basePath, audience, brand, category, heading, headingAs = "h1" }: { locale: Locale; raw: ShopParams; basePath: string; audience?: Department; /** Brand slug: only this brand's products (the brand page). */ brand?: string; /** A category page (Homme › Vestes): the category is fixed by the address, and the page shows its own sub-category links instead of the category chips. */ category?: string; heading?: string; /** "h2" when the page already has its own h1 (e.g. the Women's page cover). */ headingAs?: "h1" | "h2" }) {
   const Heading = headingAs;
   const sort = SORTS.includes(raw.sort as SortKey) ? (raw.sort as SortKey) : "newest";
   const page = Math.max(1, int(raw.page) ?? 1);
-  const query: ProductQuery = { q: raw.q?.trim() || undefined, category: raw.category || undefined, audience, brand, size: raw.size || undefined, color: raw.color || undefined, minPrice: int(raw.minPrice), maxPrice: int(raw.maxPrice) };
+  const query: ProductQuery = { q: raw.q?.trim() || undefined, category: category ?? (audience ? undefined : raw.category || undefined), audience, brand, size: raw.size || undefined, color: raw.color || undefined, minPrice: int(raw.minPrice), maxPrice: int(raw.maxPrice) };
 
   const [t, results, filters] = await Promise.all([
     getTranslations("search"),
@@ -26,7 +26,7 @@ export async function ShopView({ locale, raw, basePath, audience, brand, heading
     api.getFilters(query, locale),
   ]);
   const pages = Math.max(1, Math.ceil(filters.total / PAGE_SIZE));
-  const title = query.category ? (filters.categories.find((c) => c.slug === query.category)?.name ?? heading ?? t("title")) : (heading ?? t("title"));
+  const title = query.category && !category ? (filters.categories.find((c) => c.slug === query.category)?.name ?? heading ?? t("title")) : (heading ?? t("title"));
   const filtered = !!(query.size || query.color || query.minPrice !== undefined || query.maxPrice !== undefined);
 
   const href = (p: number) => {
@@ -42,7 +42,7 @@ export async function ShopView({ locale, raw, basePath, audience, brand, heading
         <Heading className="label text-[12px]">{title}</Heading>
         <p className="text-[11px] text-muted" aria-live="polite">{t("results", { count: filters.total })}</p>
       </div>
-      <ShopFilters filters={filters} state={{ ...query, sort }} basePath={basePath} />
+      <ShopFilters filters={filters} state={{ ...query, category: category || audience ? undefined : query.category, sort }} basePath={basePath} categoryChips={!category && !audience} />
       {results.length === 0 ? (
         <p className="py-16 text-center text-sm text-muted">{filters.total === 0 && filtered ? t("noMatch") : t("hint")}</p>
       ) : (

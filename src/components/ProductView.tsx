@@ -15,7 +15,7 @@ export function imagesForColor(images: Product["images"], color: string | null):
 }
 
 /** Product page body: tapping a color swaps the gallery to that color's photos and picks that color's variants. */
-export function ProductView({ product }: { product: Product }) {
+export function ProductView({ product, breadcrumb }: { product: Product; breadcrumb?: React.ReactNode }) {
   const firstColor = product.variants.find((v) => v.stock > 0 && v.color)?.color ?? product.variants.find((v) => v.color)?.color ?? null;
   const [color, setColor] = useState<string | null>(firstColor);
   // A product card can open this page on the color the visitor tapped (`?color=`). Read after hydration so the
@@ -30,7 +30,7 @@ export function ProductView({ product }: { product: Product }) {
   return (
     <>
       <ProductGallery key={color ?? "all"} images={images} slug={product.slug} />
-      <BuyPanel product={product} color={color} onColor={setColor} />
+      <BuyPanel product={product} color={color} onColor={setColor} breadcrumb={breadcrumb} />
     </>
   );
 }
