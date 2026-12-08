@@ -1,5 +1,6 @@
 /** Mock adapter with sample data (enabled by NEXT_PUBLIC_USE_MOCK=true). */
 import type { Locale } from "@/i18n/routing";
+import { findBundles, unitsOf } from "@/lib/looks";
 import type {
   CatalogFilters,
   ProductQuery,
@@ -157,15 +158,32 @@ const summary = (p: Product): ProductSummary => ({
 
 const all = (locale: Locale) => seeds.map((s) => toProduct(s, locale));
 
+const LOOK_SEEDS: { id: string; slugs: string[]; colors: (string | null)[]; percent: number | null; name: Record<Locale, string> | null }[] = [
+  { id: "look-1", slugs: ["utility-jacket", "quilted-pant"], colors: [null, null], percent: 10, name: { ar: "ستايل الشتاء", fr: "Style hiver", en: "Winter style" } },
+  { id: "look-2", slugs: ["essential-hoodie-black", "quilted-pant"], colors: [null, null], percent: 15, name: { ar: "كاجوال أسود", fr: "Casual noir", en: "Black casual" } },
+  { id: "look-3", slugs: ["charcoal-overcoat", "slim-denim-jean"], colors: [null, null], percent: null, name: null },
+  { id: "look-4", slugs: ["henley-pullover", "quilted-pant"], colors: [null, null], percent: 10, name: null },
+];
+
 const looks = (locale: Locale): Look[] => {
   const alt = { ar: "إطلالة", fr: "Look", en: "Look" }[locale];
-  return [
-    { id: "look-1", image: { url: "/placeholders/look-1.svg", alt: `${alt} 1` }, productSlugs: ["utility-jacket", "quilted-pant"] },
-    { id: "look-2", image: { url: "/placeholders/look-2.svg", alt: `${alt} 2` }, productSlugs: ["essential-hoodie-black", "quilted-pant"] },
-    { id: "look-3", image: { url: "/placeholders/look-3.svg", alt: `${alt} 3` }, productSlugs: ["charcoal-overcoat", "slim-denim-jean"] },
-    { id: "look-4", image: { url: "/placeholders/look-4.svg", alt: `${alt} 4` }, productSlugs: ["henley-pullover", "quilted-pant"] },
-  ];
+  return LOOK_SEEDS.map((l, i) => ({
+    id: l.id,
+    image: { url: `/placeholders/look-${i + 1}.svg`, alt: l.name?.[locale] ?? `${alt} ${i + 1}` },
+    name: l.name?.[locale] ?? null,
+    discountPercent: l.percent,
+    productSlugs: l.slugs,
+  }));
 };
+
+/** Look bundles of the sample catalog (same rule as the API). */
+const mockLookInfos = (locale: Locale) =>
+  LOOK_SEEDS.filter((l) => l.percent).map((l) => ({
+    id: l.id,
+    name: l.name?.[locale] ?? null,
+    percent: l.percent!,
+    productIds: l.slugs.map((slug) => all("ar").find((p) => p.slug === slug)?.id ?? slug),
+  }));
 
 function rows(locale: Locale, order: string[]): CategoryRow[] {
   const products = all(locale);
@@ -218,6 +236,7 @@ const mockOrders = () => (g.__mockOrders ??= new Map());
 /** Same rules as the API (prices from the catalog, delivery fee, free delivery over 10 000 DA, code WELCOME10). */
 function priceMock(input: QuoteInput) {
   const items: OrderQuote["items"] = [];
+  const units: { productId: string; price: number; qty: number }[] = [];
   for (const it of input.items) {
     const seed = seeds.find((s) => `v_${s.slug}_` === it.variantId.slice(0, `v_${s.slug}_`.length));
     const p = seed ? toProduct(seed, "ar") : null;
@@ -225,6 +244,7 @@ function priceMock(input: QuoteInput) {
     if (!p || !v) return { ok: false as const, code: "item_unavailable", message: "One of the items is no longer available" };
     if (v.stock < it.quantity) return { ok: false as const, code: "out_of_stock", message: `Not enough stock for ${p.name}` };
     items.push({ variantId: v.id, productSlug: p.slug, name: p.name, size: v.size, color: v.color, unitPrice: v.price, quantity: it.quantity, lineTotal: v.price * it.quantity });
+    units.push({ productId: p.id, price: v.price, qty: it.quantity });
   }
   const subtotal = items.reduce((n, i) => n + i.lineTotal, 0);
   const w = wilayas.find((x) => x.code === input.wilayaCode);
@@ -238,8 +258,20 @@ function priceMock(input: QuoteInput) {
     if (subtotal < 3000) return { ok: false as const, code: "code_min_subtotal", message: "This code needs a minimum order of 3000 DA" };
     discount = { code, amount: Math.floor(subtotal / 10) };
   }
-  const discountTotal = discount?.amount ?? 0;
-  return { ok: true as const, value: { items, subtotal, shippingFee, freeShipping, discountTotal, discount, total: subtotal + shippingFee - discountTotal } satisfies OrderQuote };
+  let looks = findBundles(mockLookInfos(input.locale ?? "ar"), unitsOf(units));
+  let lookDiscount = looks.reduce((n, l) => n + l.amount, 0);
+  let discountCodeIgnored = false;
+  if (discount && lookDiscount > 0) {
+    if (discount.amount > lookDiscount) {
+      looks = [];
+      lookDiscount = 0;
+    } else {
+      discount = null;
+      discountCodeIgnored = true;
+    }
+  }
+  const discountTotal = (discount?.amount ?? 0) + lookDiscount;
+  return { ok: true as const, value: { items, subtotal, shippingFee, freeShipping, discountTotal, discount, looks, lookDiscount, discountCodeIgnored, total: subtotal + shippingFee - discountTotal } satisfies OrderQuote };
 }
 
 const WOMEN = new Set(["hooded-deck-coat", "oxford-shirt-white", "heavy-tee-cream", "chelsea-boot", "slim-denim-jean"]);
@@ -333,6 +365,17 @@ export const mockApi: StoreApi = {
     return delay(seed ? toProduct(seed, locale) : null);
   },
 
+  getLook: (id, locale) => {
+    const l = LOOK_SEEDS.find((x) => x.id === id);
+    const card = looks(locale).find((x) => x.id === id);
+    if (!l || !card) return delay(null);
+    const items = l.slugs.flatMap((slug, i) => {
+      const p = all(locale).find((x) => x.slug === slug);
+      return p ? [{ ...summary(p), variants: p.variants, lookColor: l.colors[i] ?? null }] : [];
+    });
+    return delay({ id, image: card.image, name: card.name, discountPercent: card.discountPercent, items });
+  },
+
   listProducts: (query, locale) => delay(filterMock(query, locale).slice(query.offset ?? 0, (query.offset ?? 0) + (query.limit ?? 48)).map(summary)),
 
   getFilters: (query, locale) => {
@@ -422,7 +465,7 @@ export const mockApi: StoreApi = {
     orders.set(`${orderNumber}:${token}`, {
       orderNumber, status: "pending", paymentMethod: "cod", paymentStatus: "unpaid", deliveryType: body.deliveryType,
       wilaya: wilayas.find((w) => w.code === body.wilayaCode)?.ar ?? "", subtotal: priced.value.subtotal, shippingFee: priced.value.shippingFee,
-      discountTotal: priced.value.discountTotal, total: priced.value.total, trackingNumber: null, deliveryStatus: null, carrierTrackingUrl: null, whatsappConfirmUrl: `https://wa.me/213550000000?text=${encodeURIComponent(`مرحباً، أؤكد طلبي رقم #${orderNumber} ✅`)}`, createdAt: new Date().toISOString(),
+      discountTotal: priced.value.discountTotal, lookDiscount: priced.value.lookDiscount, total: priced.value.total, trackingNumber: null, deliveryStatus: null, carrierTrackingUrl: null, whatsappConfirmUrl: `https://wa.me/213550000000?text=${encodeURIComponent(`مرحباً، أؤكد طلبي رقم #${orderNumber} ✅`)}`, createdAt: new Date().toISOString(),
       items: priced.value.items.map(({ name, size, color, unitPrice, quantity, lineTotal }) => ({ name, size, color, unitPrice, quantity, lineTotal })),
     });
     return { ok: true, value: { orderNumber, token, status: "pending", paymentMethod: "cod", checkoutUrl: null, subtotal: priced.value.subtotal, shippingFee: priced.value.shippingFee, discountTotal: priced.value.discountTotal, total: priced.value.total } };

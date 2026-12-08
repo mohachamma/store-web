@@ -13,6 +13,9 @@ export type Variant = S["Variant"];
 export type ProductSummary = S["ProductSummary"];
 export type Product = S["Product"];
 export type Look = S["Look"];
+export type LookDetail = S["LookDetail"];
+export type LookItem = LookDetail["items"][number];
+export type LookBundle = S["LookBundle"];
 export type CategoryRow = S["CategoryRow"];
 export type Brand = S["Brand"];
 export type BrandsStrip = S["BrandsStrip"];
@@ -52,7 +55,7 @@ export type OrderView = S["OrderView"];
 export type CreateOrderBody = S["CreateOrderBody"];
 
 /** What the cart sends: only variant ids and quantities — the server prices everything. */
-export type QuoteInput = Pick<CreateOrderBody, "items" | "wilayaCode" | "deliveryType" | "discountCode">;
+export type QuoteInput = Pick<CreateOrderBody, "items" | "wilayaCode" | "deliveryType" | "discountCode"> & { locale?: Locale };
 
 /** API refusals (out of stock, invalid code, …) are results, not exceptions, so the UI can explain them. */
 export type Result<T> = { ok: true; value: T } | { ok: false; code: string; message: string };
@@ -80,6 +83,8 @@ export interface StoreApi {
   getHome(locale: Locale): Promise<HomeContent>;
   getCollection(slug: string, locale: Locale): Promise<CollectionPage | null>;
   getProduct(slug: string, locale: Locale): Promise<Product | null>;
+  /** A look with its pieces (sizes, colors, stock) for the "shop the look" sheet; null when unknown or hidden. */
+  getLook(id: string, locale: Locale): Promise<LookDetail | null>;
   listProducts(query: ProductQuery, locale: Locale): Promise<ProductSummary[]>;
   /** Filter options for a search + how many products match (sort / paging are ignored). */
   getFilters(query: ProductQuery, locale: Locale): Promise<CatalogFilters>;

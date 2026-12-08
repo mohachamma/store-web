@@ -47,7 +47,7 @@ export function CheckoutForm({ wilayas, rules, cardAvailable }: { wilayas: Wilay
     if (!w || items.length === 0) return;
     const c = next.code === undefined ? appliedCode : next.code;
     start(async () => {
-      const r = await quoteAction({ items, wilayaCode: w, deliveryType: next.delivery ?? deliveryType, discountCode: c });
+      const r = await quoteAction({ items, wilayaCode: w, deliveryType: next.delivery ?? deliveryType, discountCode: c, locale });
       if (r.ok) {
         setQuote(r.value);
         setError(null);
@@ -243,12 +243,16 @@ export function CheckoutForm({ wilayas, rules, cardAvailable }: { wilayas: Wilay
             </div>
             {codeError ? <p role="alert" className="mt-1 text-[11px] text-danger">{codeError}</p> : null}
             {quote?.discount ? <p className="mt-1 text-[11px] text-emerald-700">{t("codeApplied", { code: quote.discount.code })}</p> : null}
+            {quote?.discountCodeIgnored ? <p className="mt-1 text-[11px] text-muted">{t("codeIgnored")}</p> : null}
           </div>
 
           <dl className="space-y-2 border-t border-line pt-4 text-sm">
             <Row label={t("subtotal")} value={money(subtotal)} />
             <Row label={t("shipping")} value={quote ? (quote.shippingFee === 0 ? t("free") : money(quote.shippingFee)) : "—"} />
-            {quote && quote.discountTotal > 0 ? <Row label={t("discount")} value={`-${money(quote.discountTotal)}`} /> : null}
+            {quote?.looks.map((b) => (
+              <Row key={b.id} label={`${t("lookDiscount")}${b.name ? ` «${b.name}»` : ""} (${b.percent}%)`} value={`-${money(b.amount)}`} />
+            ))}
+            {quote && quote.discount ? <Row label={t("discount")} value={`-${money(quote.discount.amount)}`} /> : null}
             <div className="flex items-center justify-between border-t border-line pt-3 text-base font-semibold">
               <dt>{t("total")}</dt>
               <dd>{quote ? money(quote.total) : "—"}</dd>
