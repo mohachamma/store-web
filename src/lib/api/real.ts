@@ -78,6 +78,7 @@ export const realApi: StoreApi = {
   getHome: (locale) => must(get<Ret<"getHome">>("/catalog/home", locale)),
   getCollection: (slug, locale) => get<Ret<"getCollection">>(`/catalog/collections/${encodeURIComponent(slug)}`, locale),
   getProduct: (slug, locale) => get<Ret<"getProduct">>(`/catalog/products/${encodeURIComponent(slug)}`, locale),
+  getLook: (id, locale) => get<Ret<"getLook">>(`/catalog/looks/${encodeURIComponent(id)}`, locale),
   listProducts: (query, locale) => must(get<Ret<"listProducts">>("/catalog/products", locale, listParams(query, true))),
   getFilters: (query, locale) => must(get<Ret<"getFilters">>("/catalog/filters", locale, listParams(query, false))),
   getBrandPage: (slug, locale) => get<Ret<"getBrandPage">>(`/catalog/brands/${encodeURIComponent(slug)}`, locale),

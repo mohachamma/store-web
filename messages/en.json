@@ -82,7 +82,13 @@
     "size": "Size {size}",
     "qty": "Qty {qty}",
     "increase": "Increase quantity",
-    "decrease": "Decrease quantity"
+    "decrease": "Decrease quantity",
+    "lookDiscount": "Look discount “{name}” (-{percent}%)",
+    "lookDiscountNoName": "Look discount (-{percent}%)",
+    "lookMissing": "Add every piece of “{name}” to get {percent}% off",
+    "lookMissingNoName": "Add every piece of the look to get {percent}% off",
+    "total": "Total",
+    "totalHint": "Delivery is added at checkout"
   },
   "favorites": {
     "title": "Favorites",
@@ -198,7 +204,9 @@
     "cardHint": "Pay now, securely, through Chargily.",
     "payNow": "Pay now",
     "cardNote": "You will be taken to the secure payment page, then we call you to confirm.",
-    "accept": "By placing your order you accept the <terms>terms and conditions</terms> and the <privacy>privacy policy</privacy>."
+    "accept": "By placing your order you accept the <terms>terms and conditions</terms> and the <privacy>privacy policy</privacy>.",
+    "lookDiscount": "Look discount",
+    "codeIgnored": "A promo code can't be combined with the look price: we applied the bigger discount."
   },
   "order": {
     "title": "Thank you! We received your order",
@@ -312,5 +320,25 @@
     "breadcrumb": "Breadcrumb",
     "all": "All",
     "subcategories": "Departments"
+  },
+  "look": {
+    "title": "Shop the look",
+    "open": "Shop this look",
+    "openNamed": "Shop the look: {name}",
+    "shop": "Shop",
+    "close": "Close",
+    "bundleOffer": "{percent}% off when you take the whole look",
+    "include": "Include {name}",
+    "pickAll": "Pick every piece to get {percent}% off the look",
+    "lookPrice": "Whole look price",
+    "total": "Total ({count, plural, one {# piece} other {# pieces}})",
+    "saved": "You save {amount}",
+    "savedLine": "Look price applied: you save {amount}",
+    "addLook": "Add the whole look",
+    "addPieces": "Add {count, plural, one {# piece} other {# pieces}}",
+    "added": "{count, plural, one {# piece} other {# pieces}} added to your cart",
+    "viewCart": "View cart",
+    "keepShopping": "Keep shopping",
+    "unavailable": "This look is not available right now."
   }
 }

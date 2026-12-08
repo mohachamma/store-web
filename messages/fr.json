@@ -82,7 +82,13 @@
     "size": "Taille {size}",
     "qty": "Qté {qty}",
     "increase": "Augmenter la quantité",
-    "decrease": "Diminuer la quantité"
+    "decrease": "Diminuer la quantité",
+    "lookDiscount": "Remise look « {name} » (-{percent}%)",
+    "lookDiscountNoName": "Remise look (-{percent}%)",
+    "lookMissing": "Ajoutez toutes les pièces du look « {name} » pour -{percent}%",
+    "lookMissingNoName": "Ajoutez toutes les pièces du look pour -{percent}%",
+    "total": "Total",
+    "totalHint": "Livraison calculée à la commande"
   },
   "favorites": {
     "title": "Favoris",
@@ -198,7 +204,9 @@
     "cardHint": "Payez maintenant en toute sécurité via Chargily.",
     "payNow": "Payer maintenant",
     "cardNote": "Vous serez redirigé vers la page de paiement sécurisée, puis nous vous appelons pour confirmer.",
-    "accept": "En passant commande, vous acceptez les <terms>conditions générales</terms> et la <privacy>politique de confidentialité</privacy>."
+    "accept": "En passant commande, vous acceptez les <terms>conditions générales</terms> et la <privacy>politique de confidentialité</privacy>.",
+    "lookDiscount": "Remise look",
+    "codeIgnored": "Un code promo ne se cumule pas avec le prix du look : la remise la plus avantageuse est appliquée."
   },
   "order": {
     "title": "Merci ! Votre commande est reçue",
@@ -312,5 +320,25 @@
     "breadcrumb": "Fil d'Ariane",
     "all": "Tout",
     "subcategories": "Rayons"
+  },
+  "look": {
+    "title": "Shopper le look",
+    "open": "Shopper ce look",
+    "openNamed": "Shopper le look : {name}",
+    "shop": "Shopper",
+    "close": "Fermer",
+    "bundleOffer": "-{percent}% en prenant le look complet",
+    "include": "Inclure {name}",
+    "pickAll": "Choisissez toutes les pièces pour profiter de -{percent}% sur le look",
+    "lookPrice": "Prix du look complet",
+    "total": "Total ({count, plural, one {# pièce} other {# pièces}})",
+    "saved": "Vous économisez {amount}",
+    "savedLine": "Prix du look appliqué : vous économisez {amount}",
+    "addLook": "Ajouter le look complet",
+    "addPieces": "Ajouter {count, plural, one {# pièce} other {# pièces}}",
+    "added": "{count, plural, one {# pièce} other {# pièces}} ajoutées au panier",
+    "viewCart": "Voir le panier",
+    "keepShopping": "Continuer",
+    "unavailable": "Ce look n'est plus disponible."
   }
 }

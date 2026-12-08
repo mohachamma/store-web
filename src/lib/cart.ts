@@ -1,6 +1,7 @@
 "use client";
 
 import { createPersistedStore } from "./persisted-store";
+import { findBundles, unitsOf, type LookInfo } from "./looks";
 
 export interface CartLine {
   /** The variant id (a size in a given color is one variant). */
@@ -19,8 +20,11 @@ export interface CartLine {
 }
 
 const store = createPersistedStore<CartLine[]>("store.cart.v1", []);
+/** Looks the customer added from a "shop the look" sheet (to show the look price and what is missing). */
+const lookStore = createPersistedStore<LookInfo[]>("store.cart-looks.v1", []);
 
 export const useCart = store.useStore;
+export const useCartLooks = lookStore.useStore;
 
 export const cart = {
   add(line: Omit<CartLine, "key" | "qty">, qty = 1) {
@@ -42,8 +46,23 @@ export const cart = {
   },
   clear() {
     store.set([]);
+    lookStore.set([]);
+  },
+  /** Remember a look whose pieces were added (its percent applies when every piece is in the cart). */
+  rememberLook(look: LookInfo) {
+    lookStore.set((list) => [...list.filter((l) => l.id !== look.id), look]);
   },
 };
 
 export const cartCount = (lines: CartLine[]) => lines.reduce((n, l) => n + l.qty, 0);
 export const cartSubtotal = (lines: CartLine[]) => lines.reduce((n, l) => n + l.qty * l.price, 0);
+
+/** Complete looks in the cart (display only: the API recomputes it at checkout). */
+export const cartBundles = (lines: CartLine[], looks: LookInfo[]) => findBundles(looks, unitsOf(lines));
+
+/** Remembered looks that still have a piece in the cart but are not complete. */
+export const incompleteLooks = (lines: CartLine[], looks: LookInfo[]) => {
+  const ids = new Set(lines.map((l) => l.productId));
+  const done = new Set(cartBundles(lines, looks).map((b) => b.id));
+  return looks.filter((l) => !done.has(l.id) && l.percent > 0 && l.productIds.some((id) => ids.has(id)));
+};

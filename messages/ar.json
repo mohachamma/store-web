@@ -82,7 +82,13 @@
     "size": "المقاس {size}",
     "qty": "الكمية {qty}",
     "increase": "زيادة الكمية",
-    "decrease": "إنقاص الكمية"
+    "decrease": "إنقاص الكمية",
+    "lookDiscount": "خصم اللوك «{name}» ({percent}%)",
+    "lookDiscountNoName": "خصم اللوك ({percent}%)",
+    "lookMissing": "أضف كل قطع اللوك «{name}» لتحصل على خصم {percent}%",
+    "lookMissingNoName": "أضف كل قطع اللوك لتحصل على خصم {percent}%",
+    "total": "الإجمالي",
+    "totalHint": "التوصيل يُحسب عند إتمام الطلب"
   },
   "favorites": {
     "title": "المفضلة",
@@ -198,7 +204,9 @@
     "cardHint": "ادفع الآن بأمان عبر Chargily.",
     "payNow": "ادفع الآن",
     "cardNote": "ستنتقل إلى صفحة الدفع الآمنة، ثم نتصل بك لتأكيد الطلب.",
-    "accept": "بإتمام الطلب فإنك توافق على <terms>الشروط والأحكام</terms> و<privacy>سياسة الخصوصية</privacy>."
+    "accept": "بإتمام الطلب فإنك توافق على <terms>الشروط والأحكام</terms> و<privacy>سياسة الخصوصية</privacy>.",
+    "lookDiscount": "خصم اللوك",
+    "codeIgnored": "لا يُجمع كود التخفيض مع سعر اللوك، طبّقنا لك الخصم الأكبر."
   },
   "order": {
     "title": "شكراً! تم استلام طلبك",
@@ -312,5 +320,25 @@
     "breadcrumb": "مسار التصفح",
     "all": "الكل",
     "subcategories": "الأقسام"
+  },
+  "look": {
+    "title": "تسوّق اللوك",
+    "open": "تسوّق هذا اللوك",
+    "openNamed": "تسوّق اللوك: {name}",
+    "shop": "تسوّق",
+    "close": "إغلاق",
+    "bundleOffer": "خصم {percent}% عند شراء اللوك كاملاً",
+    "include": "ضمّ {name} إلى الطلب",
+    "pickAll": "اختر كل القطع لتحصل على خصم {percent}% على اللوك",
+    "lookPrice": "سعر اللوك كاملاً",
+    "total": "المجموع ({count, plural, one {قطعة واحدة} two {قطعتان} few {# قطع} other {# قطعة}})",
+    "saved": "وفّرت {amount}",
+    "savedLine": "سعر اللوك مطبّق: وفّرت {amount}",
+    "addLook": "أضف اللوك كاملاً",
+    "addPieces": "{count, plural, one {أضف القطعة} two {أضف القطعتين} few {أضف # قطع} other {أضف # قطعة}}",
+    "added": "{count, plural, one {أُضيفت قطعة واحدة إلى السلة} two {أُضيفت قطعتان إلى السلة} few {أُضيفت # قطع إلى السلة} other {أُضيفت # قطعة إلى السلة}}",
+    "viewCart": "عرض السلة",
+    "keepShopping": "مواصلة التسوق",
+    "unavailable": "هذا اللوك غير متوفر حالياً."
   }
 }
