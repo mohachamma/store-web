@@ -339,6 +339,8 @@
     "added": "{count, plural, one {# pièce} other {# pièces}} ajoutées au panier",
     "viewCart": "Voir le panier",
     "keepShopping": "Continuer",
-    "unavailable": "Ce look n'est plus disponible."
+    "unavailable": "Ce look n'est plus disponible.",
+    "previous": "Look précédent",
+    "next": "Look suivant"
   }
 }
