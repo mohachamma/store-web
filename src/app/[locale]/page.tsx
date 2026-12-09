@@ -4,7 +4,7 @@ import { BrandsMarquee } from "@/components/BrandsMarquee";
 import { CategoryCards } from "@/components/CategoryCards";
 import { Header } from "@/components/Header";
 import { HeroCard } from "@/components/HeroCard";
-import { LookCard } from "@/components/LookCard";
+import { LookStage } from "@/components/LookStage";
 import { NewsletterBlock } from "@/components/NewsletterBlock";
 import { OfferBanner } from "@/components/OfferBanner";
 import { ProductCard } from "@/components/ProductCard";
@@ -68,11 +68,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: L
             ))}
           </Row>
         ))}
-        <Row title={t("looks")}>
-          {home.looks.map((look) => (
-            <LookCard key={look.id} look={look} />
-          ))}
-        </Row>
+        <LookStage title={t("looks")} looks={home.looks} />
         {home.rows.slice(1).map((row) => (
           <Row key={row.category.slug} title={row.category.name} href={`/search?category=${row.category.slug}`} viewAll={t("viewAll")}>
             {row.products.map((p) => (

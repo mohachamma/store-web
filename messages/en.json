@@ -339,6 +339,8 @@
     "added": "{count, plural, one {# piece} other {# pieces}} added to your cart",
     "viewCart": "View cart",
     "keepShopping": "Keep shopping",
-    "unavailable": "This look is not available right now."
+    "unavailable": "This look is not available right now.",
+    "previous": "Previous look",
+    "next": "Next look"
   }
 }

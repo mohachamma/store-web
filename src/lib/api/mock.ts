@@ -169,7 +169,7 @@ const looks = (locale: Locale): Look[] => {
   const alt = { ar: "إطلالة", fr: "Look", en: "Look" }[locale];
   return LOOK_SEEDS.map((l, i) => ({
     id: l.id,
-    image: { url: `/placeholders/look-${i + 1}.svg`, alt: l.name?.[locale] ?? `${alt} ${i + 1}` },
+    image: { url: `/placeholders/look-${i + 1}-cutout.svg`, alt: l.name?.[locale] ?? `${alt} ${i + 1}` },
     name: l.name?.[locale] ?? null,
     discountPercent: l.percent,
     productSlugs: l.slugs,
