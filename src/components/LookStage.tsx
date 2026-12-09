@@ -21,22 +21,38 @@ export function LookStage({ title, looks }: { title: string; looks: Look[] }) {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState<Look | null>(null);
 
-  // The model closest to the middle of the stage is the one in front.
-  const measure = useCallback(() => {
+  const animating = useRef(0);
+
+  // Every frame of a swipe, each model takes its size, fade, color and depth from its exact distance to the
+  // middle (in "model steps", fractional), so the front model hands over smoothly instead of jumping.
+  const paint = useCallback(() => {
     const el = row.current;
     if (!el) return;
+    const kids = [...el.children] as HTMLElement[];
+    if (!kids.length) return;
     const mid = el.getBoundingClientRect().left + el.clientWidth / 2;
-    let best = 0;
-    let dist = Infinity;
-    [...el.children].forEach((c, i) => {
+    const centers = kids.map((c) => {
       const r = c.getBoundingClientRect();
-      const d = Math.abs(r.left + r.width / 2 - mid);
-      if (d < dist) {
-        dist = d;
-        best = i;
-      }
+      return r.left + r.width / 2;
     });
-    setActive(best);
+    const step = kids.length > 1 ? Math.abs(centers[1]! - centers[0]!) || 1 : 1;
+    let best = 0;
+    kids.forEach((c, i) => {
+      const d = Math.min(Math.abs(centers[i]! - mid) / step, 3);
+      if (Math.abs(centers[i]! - mid) < Math.abs(centers[best]! - mid)) best = i;
+      const near = Math.min(d, 1); // 0 → 1 for the first step away
+      const far = Math.max(0, Math.min(d - 1, 1)); // 0 → 1 for the second step
+      const ease = (x: number) => x * x * (3 - 2 * x); // smoothstep: soft start and soft landing
+      const scale = 1 - 0.26 * ease(near) - 0.14 * ease(far);
+      const opacity = 1 - 0.4 * ease(near) - 0.25 * ease(far);
+      const sat = 1 - 0.5 * ease(near) - 0.5 * ease(far);
+      const blur = 1.2 * ease(near) + 0.8 * ease(far); // a touch of depth of field behind the front model
+      c.style.transform = `scale(${scale.toFixed(4)})`;
+      c.style.opacity = opacity.toFixed(3);
+      c.style.filter = `saturate(${sat.toFixed(3)}) blur(${blur.toFixed(2)}px)`;
+      c.style.zIndex = String(100 - Math.round(d * 10));
+    });
+    setActive((a) => (a === best ? a : best));
   }, []);
 
   useEffect(() => {
@@ -45,20 +61,44 @@ export function LookStage({ title, looks }: { title: string; looks: Look[] }) {
     let frame = 0;
     const onScroll = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measure);
+      frame = requestAnimationFrame(paint);
     };
     el.addEventListener("scroll", onScroll, { passive: true });
-    measure();
+    const resize = new ResizeObserver(onScroll);
+    resize.observe(el);
+    paint();
     return () => {
       el.removeEventListener("scroll", onScroll);
+      resize.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [measure]);
+  }, [paint]);
 
+  // Arrows / tap on a side model: glide there with our own easing (the snap is paused during the glide so it
+  // cannot fight it, then put back so a swipe still lands exactly on a model).
   const go = (i: number) => {
-    const target = row.current?.children[Math.max(0, Math.min(looks.length - 1, i))] as HTMLElement | undefined;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", inline: "center", block: "nearest" });
+    const el = row.current;
+    const target = el?.children[Math.max(0, Math.min(looks.length - 1, i))] as HTMLElement | undefined;
+    if (!el || !target) return;
+    const to = el.scrollLeft + (target.getBoundingClientRect().left + target.offsetWidth / 2) - (el.getBoundingClientRect().left + el.clientWidth / 2);
+    const from = el.scrollLeft;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || Math.abs(to - from) < 1) {
+      el.scrollLeft = to;
+      return;
+    }
+    cancelAnimationFrame(animating.current);
+    const duration = 650;
+    let start = -1; // set from the first frame's timestamp
+    const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    el.style.scrollSnapType = "none";
+    const tick = (now: number) => {
+      if (start < 0) start = now;
+      const k = Math.min(1, (now - start) / duration);
+      el.scrollLeft = from + (to - from) * easeInOut(k);
+      if (k < 1) animating.current = requestAnimationFrame(tick);
+      else el.style.scrollSnapType = "";
+    };
+    animating.current = requestAnimationFrame(tick);
   };
 
   if (!looks.length) return null;
@@ -77,7 +117,6 @@ export function LookStage({ title, looks }: { title: string; looks: Look[] }) {
           >
             {looks.map((look, i) => {
               const on = i === active;
-              const far = Math.abs(i - active);
               return (
                 <button
                   key={look.id}
@@ -85,10 +124,7 @@ export function LookStage({ title, looks }: { title: string; looks: Look[] }) {
                   onClick={() => (on ? setOpen(look) : go(i))}
                   aria-label={on ? (look.name ? t("openNamed", { name: look.name }) : t("open")) : look.name ?? look.image.alt}
                   aria-current={on ? "true" : undefined}
-                  style={{ zIndex: 20 - far }}
-                  className={`relative -mx-[12vw] aspect-[2/3] w-[56vw] shrink-0 snap-center origin-bottom transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] first:ms-0 last:me-0 md:-mx-[72px] md:w-[280px] ${
-                    on ? "scale-100 opacity-100" : far === 1 ? "scale-[.74] opacity-60 saturate-50" : "scale-[.6] opacity-35 saturate-0"
-                  }`}
+                  className="relative -mx-[12vw] aspect-[2/3] w-[56vw] shrink-0 snap-center origin-bottom will-change-transform first:ms-0 last:me-0 md:-mx-[72px] md:w-[280px]"
                 >
                   <Image
                     src={look.image.url}
@@ -113,15 +149,17 @@ export function LookStage({ title, looks }: { title: string; looks: Look[] }) {
         </div>
 
         <div className="flex flex-col items-center gap-2 pt-4 text-center">
+          <div key={current.id} className="flex min-h-[44px] flex-col items-center gap-1 animate-[look-caption_.45s_cubic-bezier(.2,.8,.2,1)_both]">
           {current.name ? <p className="label text-[18px] tracking-wide">{current.name}</p> : null}
           {current.discountPercent ? <p className="text-[11px] font-semibold text-emerald-700">{t("bundleOffer", { percent: current.discountPercent })}</p> : null}
+          </div>
           <button type="button" onClick={() => setOpen(current)} className="mt-1 h-11 rounded-full bg-ink px-7 text-[11px] font-bold uppercase tracking-wide text-paper transition hover:bg-ink/85 active:scale-[.98]">
             {t("title")}
           </button>
           {looks.length > 1 ? (
             <div className="flex gap-1.5 pt-1" aria-hidden>
               {looks.map((l, i) => (
-                <span key={l.id} className={`h-1.5 rounded-full transition-all ${i === active ? "w-5 bg-ink" : "w-1.5 bg-line"}`} />
+                <span key={l.id} className={`h-1.5 rounded-full transition-all duration-500 ${i === active ? "w-5 bg-ink" : "w-1.5 bg-line"}`} />
               ))}
             </div>
           ) : null}

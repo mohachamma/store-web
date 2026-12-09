@@ -116,6 +116,15 @@ body {
   animation-duration: 220ms;
 }
 
+/* Look stage: the name of the model in front rises in softly when it changes. */
+@keyframes look-caption {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+  }
+}
+
 @keyframes img-settle {
   from {
     opacity: 0;
