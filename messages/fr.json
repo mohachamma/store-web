@@ -341,6 +341,7 @@
     "keepShopping": "Continuer",
     "unavailable": "Ce look n'est plus disponible.",
     "previous": "Look précédent",
-    "next": "Look suivant"
+    "next": "Look suivant",
+    "colorVersions": "Couleurs disponibles pour ce look"
   }
 }

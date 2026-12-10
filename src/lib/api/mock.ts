@@ -41,6 +41,8 @@ interface Seed {
   isNew?: boolean;
   shoes?: boolean;
   soldOut?: string[];
+  /** Other colors the same piece comes in (same sizes and price). */
+  alsoIn?: string[];
 }
 
 const APPAREL: string[] = ["XS", "S", "M", "L", "XL"];
@@ -56,7 +58,7 @@ const seeds: Seed[] = [
   { slug: "hooded-deck-coat", art: "coat-sand", category: "outerwear", price: 12900,
     name: { ar: "معطف طويل بقبعة", fr: "Manteau long à capuche", en: "Hooded Deck Coat" },
     description: { ar: "معطف طويل دافئ بأزرار أمامية ولون رملي هادئ.", fr: "Manteau long et chaud, boutonné, couleur sable.", en: "A long, warm coat with front buttons in a soft sand tone." } },
-  { slug: "utility-jacket", art: "jacket-olive", category: "outerwear", price: 8400, isNew: true,
+  { slug: "utility-jacket", art: "jacket-olive", category: "outerwear", price: 8400, isNew: true, alsoIn: ["black"],
     name: { ar: "جاكيت عملي زيتي", fr: "Veste utilitaire olive", en: "Olive Utility Jacket" },
     description: { ar: "جاكيت متين بلون زيتي مع جيوب عملية.", fr: "Veste robuste olive avec poches utilitaires.", en: "A sturdy olive jacket with utility pockets." } },
   { slug: "charcoal-overcoat", art: "coat-charcoal", category: "outerwear", price: 13900,
@@ -90,7 +92,7 @@ const seeds: Seed[] = [
   { slug: "chelsea-boot", art: "boot-cream", category: "footwear", price: 11500, shoes: true, soldOut: ["40"],
     name: { ar: "حذاء تشيلسي", fr: "Bottines Chelsea", en: "Chelsea Boot" },
     description: { ar: "حذاء تشيلسي من الجلد المدبوغ بلون كريمي.", fr: "Bottines Chelsea en suède crème.", en: "Chelsea boot in cream suede." } },
-  { slug: "quilted-pant", art: "pants-black", category: "bottoms", price: 5900,
+  { slug: "quilted-pant", art: "pants-black", category: "bottoms", price: 5900, alsoIn: ["sand"],
     name: { ar: "سروال مبطّن أسود", fr: "Pantalon matelassé noir", en: "Quilted Pant Black" },
     description: { ar: "سروال مريح مبطّن بخصر مرن.", fr: "Pantalon matelassé confortable, taille élastique.", en: "A comfortable quilted pant with an elastic waist." } },
   { slug: "slim-denim-jean", art: "jeans-light", category: "bottoms", price: 5400, isNew: true,
@@ -125,7 +127,7 @@ function toProduct(s: Seed, locale: Locale): Product {
     image: img(s.art, 1, name),
     category: toCategory(s.category, locale),
     isNew: Boolean(s.isNew),
-    colors: [{ name: s.art.split("-")[1] ?? "default", hex: MOCK_HEX[s.art.split("-")[1] ?? ""] ?? null, image: null }],
+    colors: [s.art.split("-")[1] ?? "default", ...(s.alsoIn ?? [])].map((c) => ({ name: c, hex: MOCK_HEX[c] ?? null, image: null })),
     description: s.description[locale],
     audience: WOMEN.has(s.slug) ? "women" : MEN.has(s.slug) ? "men" : "unisex",
     categoryPath: [toCategory(s.category, locale)],
@@ -139,7 +141,15 @@ function toProduct(s: Seed, locale: Locale): Product {
       stock: s.soldOut?.includes(size) ? 0 : 2 + ((i * 7) % 9),
       price: s.price,
       compareAtPrice: s.compareAt ?? null,
-    })),
+    })).concat((s.alsoIn ?? []).flatMap((color) => sizes.map((size, i) => ({
+      id: `v_${s.slug}_${color}_${size}`,
+      size,
+      color,
+      colorHex: MOCK_HEX[color] ?? null,
+      stock: 1 + ((i * 5) % 7),
+      price: s.price,
+      compareAtPrice: s.compareAt ?? null,
+    })))),
   };
 }
 
@@ -158,8 +168,13 @@ const summary = (p: Product): ProductSummary => ({
 
 const all = (locale: Locale) => seeds.map((s) => toProduct(s, locale));
 
-const LOOK_SEEDS: { id: string; slugs: string[]; colors: (string | null)[]; percent: number | null; name: Record<Locale, string> | null }[] = [
-  { id: "look-1", slugs: ["utility-jacket", "quilted-pant"], colors: [null, null], percent: 10, name: { ar: "ستايل الشتاء", fr: "Style hiver", en: "Winter style" } },
+type LookSeed = { id: string; slugs: string[]; colors: (string | null)[]; percent: number | null; name: Record<Locale, string> | null; versions?: { image: string; colors: (string | null)[] }[] };
+const LOOK_SEEDS: LookSeed[] = [
+  { id: "look-1", slugs: ["utility-jacket", "quilted-pant"], colors: ["olive", "black"], percent: 10,
+    versions: [
+      { image: "/placeholders/look-1-cutout-black.svg", colors: ["black", "black"] },
+      { image: "/placeholders/look-1-cutout-black-sand.svg", colors: ["black", "sand"] },
+    ], name: { ar: "ستايل الشتاء", fr: "Style hiver", en: "Winter style" } },
   { id: "look-2", slugs: ["essential-hoodie-black", "quilted-pant"], colors: [null, null], percent: 15, name: { ar: "كاجوال أسود", fr: "Casual noir", en: "Black casual" } },
   { id: "look-3", slugs: ["charcoal-overcoat", "slim-denim-jean"], colors: [null, null], percent: null, name: null },
   { id: "look-4", slugs: ["henley-pullover", "quilted-pant"], colors: [null, null], percent: 10, name: null },
@@ -173,8 +188,22 @@ const looks = (locale: Locale): Look[] => {
     name: l.name?.[locale] ?? null,
     discountPercent: l.percent,
     productSlugs: l.slugs,
+    ...lookColors(l, l.name?.[locale] ?? `${alt} ${i + 1}`),
   }));
 };
+
+/** `pieceColors` + `versions` of a sample look (same shape as the API). */
+function lookColors(l: LookSeed, alt: string) {
+  const dot = (slug: string, color: string | null) => (color ? [{ slug, color, hex: MOCK_HEX[color] ?? null }] : []);
+  return {
+    pieceColors: l.slugs.flatMap((slug, i) => dot(slug, l.colors[i] ?? null)),
+    versions: (l.versions ?? []).map((v, n) => ({
+      id: `00000000-0000-4000-8000-${String(n + 1).padStart(12, "0")}`,
+      image: { url: v.image, alt },
+      colors: l.slugs.flatMap((slug, i) => dot(slug, v.colors[i] ?? null)),
+    })),
+  };
+}
 
 /** Look bundles of the sample catalog (same rule as the API). */
 const mockLookInfos = (locale: Locale) =>
@@ -373,7 +402,7 @@ export const mockApi: StoreApi = {
       const p = all(locale).find((x) => x.slug === slug);
       return p ? [{ ...summary(p), variants: p.variants, lookColor: l.colors[i] ?? null }] : [];
     });
-    return delay({ id, image: card.image, name: card.name, discountPercent: card.discountPercent, items });
+    return delay({ id, image: card.image, name: card.name, discountPercent: card.discountPercent, items, pieceColors: card.pieceColors, versions: card.versions });
   },
 
   listProducts: (query, locale) => delay(filterMock(query, locale).slice(query.offset ?? 0, (query.offset ?? 0) + (query.limit ?? 48)).map(summary)),

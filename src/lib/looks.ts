@@ -44,3 +44,45 @@ export function unitsOf(lines: { productId: string; price: number; qty: number }
   }
   return units;
 }
+
+/** One photo of a look: the main one or a color version, with the color of each piece in it. */
+export interface LookPhoto {
+  id: string;
+  url: string;
+  colors: { slug: string; color: string; hex: string | null }[];
+}
+
+export const MAIN_PHOTO = "main";
+
+/** The main photo first, then the owner's color versions. */
+export function lookPhotos(look: {
+  image: { url: string };
+  pieceColors?: LookPhoto["colors"];
+  versions?: { id: string; image: { url: string }; colors: LookPhoto["colors"] }[];
+}): LookPhoto[] {
+  return [
+    { id: MAIN_PHOTO, url: look.image.url, colors: look.pieceColors ?? [] },
+    ...(look.versions ?? []).map((v) => ({ id: v.id, url: v.image.url, colors: v.colors })),
+  ];
+}
+
+const sameColor = (a: string | null | undefined, b: string | null | undefined) => (a ?? "").toLowerCase() === (b ?? "").toLowerCase();
+
+/**
+ * The photo that shows the chosen colors: every piece color the photo names must be the chosen one, and the photo
+ * naming the most chosen pieces wins (the current photo on a tie). A photo without colors never matches.
+ * null = no photo shows this combination (keep the one on screen).
+ */
+export function matchPhoto(photos: LookPhoto[], chosen: Record<string, string | null | undefined>, current?: string): LookPhoto | null {
+  let best: LookPhoto | null = null;
+  let bestScore = 0;
+  for (const p of photos) {
+    if (!p.colors.length || !p.colors.every((c) => sameColor(chosen[c.slug], c.color))) continue;
+    const score = p.colors.length + (p.id === current ? 0.5 : 0);
+    if (score > bestScore) {
+      best = p;
+      bestScore = score;
+    }
+  }
+  return best;
+}
