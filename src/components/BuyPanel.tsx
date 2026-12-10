@@ -5,22 +5,24 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/i18n/routing";
 import type { Product } from "@/lib/api/types";
-import { cart } from "@/lib/cart";
+import { cart, cartSubtotal, useCart } from "@/lib/cart";
 import { favorites, useFavorites } from "@/lib/favorites";
 import { colorLabel } from "@/lib/colors";
 import { formatDZD } from "@/lib/format";
 import { Link } from "@/i18n/navigation";
+import { FreeShippingBar } from "./FreeShippingBar";
 import { BellIcon, HeartIcon } from "./icons";
 import { NotifyMe } from "./NotifyMe";
 import { Price } from "./Price";
 import { SizeGuide } from "./SizeGuide";
 
 /** Name, price, black pill "Add to cart", round size chips and description. */
-export function BuyPanel({ product, color, onColor, breadcrumb }: { product: Product; color: string | null; onColor: (c: string) => void; /** Accueil › Homme › Vestes… (rendered on the server). */ breadcrumb?: React.ReactNode }) {
+export function BuyPanel({ product, color, onColor, breadcrumb, freeShippingOver = null }: { product: Product; color: string | null; onColor: (c: string) => void; /** Accueil › Homme › Vestes… (rendered on the server). */ breadcrumb?: React.ReactNode; freeShippingOver?: number | null }) {
   const t = useTranslations("product");
   const tc = useTranslations("colors");
   const locale = useLocale() as Locale;
   const favs = useFavorites();
+  const lines = useCart();
   const isFav = favs.some((f) => f.id === product.id);
 
   // One entry per color (its dot), and the variants (sizes) of the selected color.
@@ -45,14 +47,14 @@ export function BuyPanel({ product, color, onColor, breadcrumb }: { product: Pro
 
   useEffect(() => {
     if (toast === "in") {
-      const id = setTimeout(() => setToast("out"), 1700);
+      const id = setTimeout(() => setToast("out"), freeShippingOver ? 2600 : 1700);
       return () => clearTimeout(id);
     }
     if (toast === "out") {
       const id = setTimeout(() => setToast(null), 450);
       return () => clearTimeout(id);
     }
-  }, [toast]);
+  }, [toast, freeShippingOver]);
 
   const add = () => {
     if (waiting) {
@@ -209,6 +211,7 @@ export function BuyPanel({ product, color, onColor, breadcrumb }: { product: Pro
                 {t("size")}: {variant.size}{variant.color ? ` · ${colorLabel(tc, variant.color)}` : ""}
               </p>
               <p className="text-[12px] font-semibold">{formatDZD(variant.price, locale)}</p>
+              <FreeShippingBar over={freeShippingOver} subtotal={cartSubtotal(lines)} className="pt-2" />
             </div>
           </div>
         </div>

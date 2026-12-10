@@ -411,5 +411,10 @@
       "too_many": "Trop de demandes pour ce numéro.",
       "error": "Impossible d'enregistrer, réessayez."
     }
+  },
+  "freeShipping": {
+    "left": "Plus que <b>{amount}</b> pour la livraison gratuite",
+    "done": "🎉 La livraison est offerte pour votre commande",
+    "label": "Progression vers la livraison gratuite"
   }
 }

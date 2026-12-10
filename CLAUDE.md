@@ -102,6 +102,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Notify me when back (2026-12-10): sold-out size chips stay tappable (struck through); choosing one turns the main button into "Notify me" and opens `NotifyMe` (bottom sheet / dialog: WhatsApp number, remembered in this browser, `stockAlertAction` → `POST /stock-alerts`); a single-size item that ran out is chosen by itself. The owner sends one WhatsApp message from the dashboard when the size is back; the number is then erased (API 0.35.0). The privacy policy should mention it.
 
+- [x] Free-delivery bar (2026-12-10): `FreeShippingBar` ("X DA more for free delivery" + a line that fills up, "🎉 free delivery" once reached) in the cart summary, at the top of the checkout summary and in the "added to cart" popup of the product page. Threshold = `GET /shipping/rules` → `freeShippingOver` (set by the owner in Settings → Shipping), same rule as the API (subtotal before discounts); hidden when no threshold. No API change.
+
 ## Needs from API
 (Checkout endpoints `POST /orders/quote`, `POST /orders`, `GET /orders/{n}?token=`, `GET /shipping/wilayas`, `GET /shipping/wilayas/{code}/communes`, `GET /shipping/rules` exist since API 0.3.0.)
 Catalog endpoints, all with `?locale=ar|fr|en` returning localized names/descriptions; money as integer DZD.
