@@ -54,7 +54,9 @@ The owner speaks Arabic — reply to him in Arabic. Code, comments and commit me
 - Provide real brand name, logo, products and photos.
 
 ## Everything editable (owner's rule)
-Any content shown in the storefront must be editable from the dashboard. For every new storefront element: add the field/endpoint in `store-api` (write it under `## Needs from API`), read it from the API here (never hard-code editable text, images, lists or numbers), and make sure `store-admin` gets a screen for it. Static UI chrome (buttons, labels like "Add to cart") stays in `messages/*.json`.
+Any content shown in the storefront must be editable from the dashboard. For every new storefront element: add the field/endpoint in `store-api` (write it under `- [x] Verified reviews (2026-12-10): stars + count under the price on product cards (`Stars`, `ProductSummary.rating`) and next to the price on the product page (jumps to `#reviews`); `ProductReviews` section on the product page (average, star bars that filter, "with photos", sort, load more via `reviewsAction`, photo lightbox, verified badge, store reply) and `aggregateRating` + latest reviews in the Product JSON-LD; the order page of a delivered order has a "Rate" button per item (`ReviewForm`: stars, display name, text, ≤3 photos shrunk to WebP in the browser, `submitReviewAction`) and shows the review status afterwards (API 0.36.0). Server-action body limit 4 MB. The privacy policy should mention reviews (display name + photos are public).
+
+## Needs from API`), read it from the API here (never hard-code editable text, images, lists or numbers), and make sure `store-admin` gets a screen for it. Static UI chrome (buttons, labels like "Add to cart") stays in `messages/*.json`.
 
 ## Rules
 - Run `npm run build` and `npm run lint` before every push; fix all errors.
