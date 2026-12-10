@@ -150,3 +150,10 @@ export const RulerIcon = (p: P) => (
     <path d="m7 11.5 1.8 1.8M9.8 8.7l1.2 1.2M12.6 5.9l1.8 1.8M10.2 14.6l1.2 1.2" />
   </svg>
 );
+
+export const BellIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z" />
+    <path d="M10 20.5a2 2 0 0 0 4 0" />
+  </svg>
+);

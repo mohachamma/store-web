@@ -70,7 +70,9 @@
     "unfavorite": "Retirer des favoris",
     "image": "Image {index} sur {total}",
     "new": "Nouveau",
-    "color": "Couleur"
+    "color": "Couleur",
+    "notifyMe": "Prévenez-moi",
+    "sizeSoldOut": "Taille {size} épuisée. Touchez « Prévenez-moi » pour être averti sur WhatsApp à son retour."
   },
   "cart": {
     "title": "Panier ({count})",
@@ -392,5 +394,22 @@
     "accept": "J'accepte",
     "decline": "Non merci",
     "privacy": "Confidentialité"
+  },
+  "notify": {
+    "title": "Prévenez-moi",
+    "close": "Fermer",
+    "intro": "Laissez votre numéro WhatsApp : nous vous enverrons un seul message quand cette taille sera de retour.",
+    "phone": "Numéro de téléphone (WhatsApp)",
+    "submit": "Me prévenir",
+    "sending": "Envoi…",
+    "done": "C'est noté ✓ Vous recevrez un message WhatsApp dès le retour de cette taille.",
+    "ok": "D'accord",
+    "privacy": "Votre numéro sert uniquement à ce message ; il est effacé après l'envoi ou au bout de 90 jours.",
+    "errors": {
+      "invalid_phone": "Entrez un numéro algérien valide, par ex. 0550 12 34 56.",
+      "in_stock": "Cette taille est disponible : vous pouvez la commander. Actualisez la page.",
+      "too_many": "Trop de demandes pour ce numéro.",
+      "error": "Impossible d'enregistrer, réessayez."
+    }
   }
 }

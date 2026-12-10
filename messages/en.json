@@ -70,7 +70,9 @@
     "unfavorite": "Remove from favorites",
     "image": "Image {index} of {total}",
     "new": "New",
-    "color": "Color"
+    "color": "Color",
+    "notifyMe": "Notify me",
+    "sizeSoldOut": "Size {size} is sold out. Tap “Notify me” to hear on WhatsApp when it's back."
   },
   "cart": {
     "title": "Shopping cart ({count})",
@@ -392,5 +394,22 @@
     "accept": "Accept",
     "decline": "No thanks",
     "privacy": "Privacy policy"
+  },
+  "notify": {
+    "title": "Tell me when it's back",
+    "close": "Close",
+    "intro": "Leave your WhatsApp number and we'll send you one message when this size is back.",
+    "phone": "Phone number (WhatsApp)",
+    "submit": "Notify me",
+    "sending": "Sending…",
+    "done": "Done ✓ We'll message you on WhatsApp when this size is back.",
+    "ok": "OK",
+    "privacy": "Your number is used for this message only and erased once it is sent, or after 90 days.",
+    "errors": {
+      "invalid_phone": "Enter a valid Algerian phone number, e.g. 0550 12 34 56.",
+      "in_stock": "This size is available now: you can order it. Refresh the page.",
+      "too_many": "Too many requests from this number.",
+      "error": "Could not save, please try again."
+    }
   }
 }

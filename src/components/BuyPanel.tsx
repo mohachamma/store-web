@@ -10,7 +10,8 @@ import { favorites, useFavorites } from "@/lib/favorites";
 import { colorLabel } from "@/lib/colors";
 import { formatDZD } from "@/lib/format";
 import { Link } from "@/i18n/navigation";
-import { HeartIcon } from "./icons";
+import { BellIcon, HeartIcon } from "./icons";
+import { NotifyMe } from "./NotifyMe";
 import { Price } from "./Price";
 import { SizeGuide } from "./SizeGuide";
 
@@ -31,13 +32,16 @@ export function BuyPanel({ product, color, onColor, breadcrumb }: { product: Pro
     return list;
   }, []);
   const ofColor = product.variants.filter((v) => !color || !v.color || v.color.toLowerCase() === color.toLowerCase());
-  const firstAvailable = ofColor.find((v) => v.stock > 0)?.size ?? null;
+  // A single-size item that ran out is still "chosen", so its "Notify me" works in one tap.
+  const firstAvailable = ofColor.find((v) => v.stock > 0)?.size ?? (ofColor.length === 1 ? ofColor[0]!.size : null);
   const [picked, setSize] = useState<string | null>(null);
   // Keep the chosen size when the new color has it; otherwise fall back to its first available size.
   const size = picked && ofColor.some((v) => v.size === picked) ? picked : firstAvailable;
   const [needSize, setNeedSize] = useState(false);
   const [toast, setToast] = useState<"in" | "out" | null>(null);
   const variant = ofColor.find((v) => v.size === size);
+  const waiting = !!variant && variant.stock <= 0;
+  const [notifyOpen, setNotifyOpen] = useState(false);
 
   useEffect(() => {
     if (toast === "in") {
@@ -51,7 +55,11 @@ export function BuyPanel({ product, color, onColor, breadcrumb }: { product: Pro
   }, [toast]);
 
   const add = () => {
-    if (!variant || variant.stock <= 0) {
+    if (waiting) {
+      setNotifyOpen(true);
+      return;
+    }
+    if (!variant) {
       setNeedSize(true);
       return;
     }
@@ -92,10 +100,10 @@ export function BuyPanel({ product, color, onColor, breadcrumb }: { product: Pro
           <button
             type="button"
             onClick={add}
-            disabled={soldOut}
-            className="h-10 rounded-full bg-ink px-5 text-[11px] font-bold uppercase tracking-wide text-paper transition hover:bg-ink/85 active:scale-[.98] disabled:bg-muted"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-5 text-[11px] font-bold uppercase tracking-wide text-paper transition hover:bg-ink/85 active:scale-[.98]"
           >
-            {soldOut ? t("soldOut") : t("addToCart")}
+            {waiting || soldOut ? <BellIcon size={15} /> : null}
+            {waiting || soldOut ? t("notifyMe") : t("addToCart")}
           </button>
         </div>
       </div>
@@ -150,7 +158,7 @@ export function BuyPanel({ product, color, onColor, breadcrumb }: { product: Pro
               <button
                 key={v.id}
                 type="button"
-                disabled={out}
+                aria-label={out ? `${v.size} — ${t("soldOut")}` : undefined}
                 onClick={() => {
                   setSize(v.size);
                   setNeedSize(false);
@@ -165,6 +173,9 @@ export function BuyPanel({ product, color, onColor, breadcrumb }: { product: Pro
             );
           })}
         </div>
+        {waiting ? (
+          <p className="mt-2 text-[11px] text-muted">{t("sizeSoldOut", { size: variant.size })}</p>
+        ) : null}
         {variant && variant.stock > 0 && variant.stock <= 3 ? (
           <p className="mt-2 text-[11px] text-danger">{t("onlyLeft", { count: variant.stock })}</p>
         ) : null}
@@ -201,6 +212,13 @@ export function BuyPanel({ product, color, onColor, breadcrumb }: { product: Pro
             </div>
           </div>
         </div>
+      ) : null}
+      {notifyOpen && variant ? (
+        <NotifyMe
+          variantId={variant.id}
+          label={[product.name, `${t("size")} ${variant.size}`, variant.color ? colorLabel(tc, variant.color) : null].filter(Boolean).join(" · ")}
+          onClose={() => setNotifyOpen(false)}
+        />
       ) : null}
     </div>
   );

@@ -545,6 +545,9 @@ export const mockApi: StoreApi = {
   },
   getStoreInfo: async () => ({ phone: "0550 12 34 56", email: "hello@store.test", address: "الجزائر العاصمة", hours: "كل يوم 9:00 – 18:00", whatsappUrl: "https://wa.me/213550123456", siteTitle: null, siteDescription: null }),
   subscribeNewsletter: async () => ({ ok: true, value: { ok: true } }),
+  requestStockAlert: async ({ phone }) => {
+    return /^(?:\+?213|0)?[5-7]\d{8}$/.test(phone.replace(/[\s.-]/g, "")) ? { ok: true, value: { ok: true } } : { ok: false, code: "invalid_phone", message: "Invalid phone" };
+  },
 
   // Accounts in mock mode: any credentials work; data lives in memory for the session of the dev server.
   login: async (email) => ({ ok: true, value: { accessToken: `mock:${email}`, expiresIn: 3600, user: { id: "mock-user", email, role: "customer" } } }),
