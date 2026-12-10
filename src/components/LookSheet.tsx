@@ -12,6 +12,7 @@ import { colorLabel } from "@/lib/colors";
 import { formatDZD } from "@/lib/format";
 import { MAIN_PHOTO, lookPhotos, matchPhoto } from "@/lib/looks";
 import { CloseIcon } from "./icons";
+import { SizeGuide } from "./SizeGuide";
 
 type Choice = { on: boolean; color: string | null; size: string | null };
 
@@ -230,6 +231,15 @@ export function LookSheet({ look, photoId, onPhoto, onClose }: { look: Look; pho
                                 );
                               })}
                             </div>
+                          ) : null}
+                          {item.sizeGuideId ? (
+                            <SizeGuide
+                              guideId={item.sizeGuideId}
+                              sizes={sizes.map((v) => ({ size: v.size, stock: v.stock }))}
+                              current={pick?.size ?? null}
+                              onPick={(s) => set(i, { size: s, on: true })}
+                              className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted underline underline-offset-2"
+                            />
                           ) : null}
                           <div className="flex flex-wrap gap-1.5" role="group" aria-label={tp("size")}>
                             {sizes.map((v) => {

@@ -20,7 +20,8 @@ export async function placeOrderAction(body: CreateOrderBody) {
   // The visitor's address (as the hosting platform saw it) lets the API spot several numbers ordering from one connection; it keeps only a one-way fingerprint.
   const h = await headers();
   const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
-  return api.createOrder(body, await getSessionToken(), { ip });
+  // The browser's user agent only helps the ad platforms match the purchase; the API keeps it only with the visitor's consent (adMatch).
+  return api.createOrder(body, await getSessionToken(), { ip, ua: body.adMatch?.consent ? h.get("user-agent") : null });
 }
 
 /** Name and phone saved in the customer's account, to pre-fill checkout. Null for guests. */

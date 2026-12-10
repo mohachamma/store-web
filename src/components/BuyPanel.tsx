@@ -12,6 +12,7 @@ import { formatDZD } from "@/lib/format";
 import { Link } from "@/i18n/navigation";
 import { HeartIcon } from "./icons";
 import { Price } from "./Price";
+import { SizeGuide } from "./SizeGuide";
 
 /** Name, price, black pill "Add to cart", round size chips and description. */
 export function BuyPanel({ product, color, onColor, breadcrumb }: { product: Product; color: string | null; onColor: (c: string) => void; /** Accueil › Homme › Vestes… (rendered on the server). */ breadcrumb?: React.ReactNode }) {
@@ -126,10 +127,21 @@ export function BuyPanel({ product, color, onColor, breadcrumb }: { product: Pro
         </fieldset>
       ) : null}
 
-      <fieldset className="mt-5">
-        <legend className={`mb-2 text-[11px] ${needSize ? "text-danger" : "text-muted"}`}>
-          {needSize ? t("selectSize") : t("size")}
-        </legend>
+      <div className="mt-5" role="group" aria-labelledby="size-label">
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <span id="size-label" className={`text-[11px] ${needSize ? "text-danger" : "text-muted"}`}>
+            {needSize ? t("selectSize") : t("size")}
+          </span>
+          <SizeGuide
+            guide={product.sizeGuide}
+            sizes={ofColor.map((v) => ({ size: v.size, stock: v.stock }))}
+            current={size}
+            onPick={(s) => {
+              setSize(s);
+              setNeedSize(false);
+            }}
+          />
+        </div>
         <div className="flex flex-wrap gap-2.5">
           {ofColor.map((v) => {
             const selected = v.size === size;
@@ -156,7 +168,7 @@ export function BuyPanel({ product, color, onColor, breadcrumb }: { product: Pro
         {variant && variant.stock > 0 && variant.stock <= 3 ? (
           <p className="mt-2 text-[11px] text-danger">{t("onlyLeft", { count: variant.stock })}</p>
         ) : null}
-      </fieldset>
+      </div>
 
       <div className="mt-6 space-y-2">
         <h2 className="sr-only">{t("description")}</h2>

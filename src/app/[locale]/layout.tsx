@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
+import { AdPixels } from "@/components/AdPixels";
 import { AttributionCapture } from "@/components/AttributionCapture";
 import { Footer } from "@/components/Footer";
 import { MobileTabBar } from "@/components/MobileTabBar";
@@ -60,6 +61,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <BrandProvider brand={site.brand}>
             <AnnouncementBar text={site.announcement} />
             <AttributionCapture />
+            <AdPixels tracking={site.tracking} />
             {children}
             <Footer />
             <MobileTabBar />

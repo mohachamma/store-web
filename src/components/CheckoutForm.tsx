@@ -2,19 +2,20 @@
 
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { readAttribution } from "@/lib/attribution";
+import { adMatchForOrder, track } from "@/lib/pixels";
 import { checkoutProfileAction, communesAction, placeOrderAction, quoteAction } from "@/app/[locale]/checkout/actions";
-import type { Commune, OrderQuote, ShippingRules, Wilaya } from "@/lib/api/types";
+import type { Commune, OrderQuote, ShippingRules, SiteTracking, Wilaya } from "@/lib/api/types";
 import { cart, cartSubtotal, useCart } from "@/lib/cart";
 import { formatDZD } from "@/lib/format";
 import { BagIcon } from "./icons";
 
 const field = "h-12 w-full rounded-xl bg-mist px-4 text-sm outline-none transition placeholder:text-muted focus:bg-paper focus:ring-2 focus:ring-ink/15";
 
-export function CheckoutForm({ wilayas, rules, cardAvailable }: { wilayas: Wilaya[]; rules: ShippingRules; cardAvailable: boolean }) {
+export function CheckoutForm({ wilayas, rules, cardAvailable, tracking }: { wilayas: Wilaya[]; rules: ShippingRules; cardAvailable: boolean; tracking: SiteTracking }) {
   const t = useTranslations("checkout");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -32,6 +33,14 @@ export function CheckoutForm({ wilayas, rules, cardAvailable }: { wilayas: Wilay
   const [codeError, setCodeError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [profile, setProfile] = useState<{ name: string; phone: string } | null>(null);
+
+  // The ad platforms learn who starts a checkout (only once per visit of this page, only when the pixels are on).
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || lines.length === 0) return;
+    started.current = true;
+    track("InitiateCheckout", lines.map((l) => ({ id: l.productId, name: l.name, price: l.price, quantity: l.qty })));
+  }, [lines]);
 
   // Signed in: pre-fill name and phone from the account (guests see empty fields).
   useEffect(() => {
@@ -85,9 +94,14 @@ export function CheckoutForm({ wilayas, rules, cardAvailable }: { wilayas: Wilay
         paymentMethod: method,
         locale,
         attribution: readAttribution(),
+        adMatch: tracking.metaPixelId || tracking.tiktokPixelId ? adMatchForOrder(tracking.consentRequired) : undefined,
         customer: { name: String(f.get("name")), phone: String(f.get("phone")), communeId: Number(communeId), address: String(f.get("address")) },
       });
       if (!r.ok) return setError(errorText(r.code));
+      // Same event id as the server's copy, so the platforms count this purchase once.
+      if (tracking.purchaseOn === "placed") {
+        track("Purchase", lines.map((l) => ({ id: l.productId, name: l.name, price: l.price, quantity: l.qty })), { value: r.value.subtotal - r.value.discountTotal, eventId: `purchase-${r.value.orderNumber}` });
+      }
       cart.clear();
       // Card payment: the customer pays on the payment company's page, which sends them back to the order page.
       if (r.value.checkoutUrl) return void window.location.assign(r.value.checkoutUrl);
