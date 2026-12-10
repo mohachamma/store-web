@@ -72,7 +72,9 @@
     "new": "New",
     "color": "Color",
     "notifyMe": "Notify me",
-    "sizeSoldOut": "Size {size} is sold out. Tap “Notify me” to hear on WhatsApp when it's back."
+    "sizeSoldOut": "Size {size} is sold out. Tap “Notify me” to hear on WhatsApp when it's back.",
+    "ratingLabel": "{average} out of 5 ({count} reviews)",
+    "reviewsCount": "{count, plural, =1 {1 review} other {# reviews}}"
   },
   "cart": {
     "title": "Shopping cart ({count})",
@@ -254,7 +256,12 @@
       "shipped": "On its way",
       "delivered": "Delivered"
     },
-    "trackAtCarrier": "Track the parcel on the carrier's site"
+    "trackAtCarrier": "Track the parcel on the carrier's site",
+    "yourRating": "Your rating: {rating} out of 5",
+    "reviewPublished": "Review published",
+    "reviewPending": "Review being checked",
+    "reviewHidden": "Review not published",
+    "reviewAsk": "How do you like this item?"
   },
   "newsletter": {
     "email": "Your email",
@@ -416,5 +423,56 @@
     "left": "<b>{amount}</b> more for free delivery",
     "done": "🎉 Your order gets free delivery",
     "label": "Progress towards free delivery"
+  },
+  "reviews": {
+    "title": "Customer reviews",
+    "none": "No reviews yet. Customers who received their order can rate the item from their order page.",
+    "averageLabel": "{average} out of 5",
+    "basedOn": "{count, plural, =1 {from 1 review} other {from # reviews}}",
+    "starsN": "{count, plural, =1 {1 star} other {# stars}}",
+    "all": "All",
+    "withPhotos": "With photos ({count})",
+    "sort": "Sort",
+    "sortRecent": "Most recent",
+    "sortBest": "Highest rated",
+    "sortWorst": "Lowest rated",
+    "verified": "Verified buyer",
+    "size": "Size {size}",
+    "openPhoto": "View photo",
+    "close": "Close",
+    "storeReply": "Store reply",
+    "noMatch": "No reviews for this choice.",
+    "more": "Show more",
+    "verifiedNote": "Every review comes from a customer who received their order."
+  },
+  "reviewForm": {
+    "open": "Rate",
+    "title": "Rate this item",
+    "close": "Close",
+    "rating": "Your rating",
+    "starsN": "{count, plural, =1 {1 star} other {# stars}}",
+    "name": "Display name",
+    "namePlaceholder": "e.g. Amina B.",
+    "body": "Your review (optional)",
+    "bodyPlaceholder": "Size, quality, fabric…",
+    "photos": "Photos (up to 3, optional)",
+    "addPhoto": "Add a photo",
+    "removePhoto": "Remove photo",
+    "submit": "Send review",
+    "sending": "Sending…",
+    "note": "Only your display name is shown, never your phone or address.",
+    "thanksPending": "Thank you! Your review will appear on the product page once checked.",
+    "thanksPublished": "Thank you! Your review is now on the product page.",
+    "ok": "OK",
+    "errors": {
+      "no_rating": "Choose a star rating.",
+      "not_delivered": "You can rate once the order is delivered.",
+      "already_reviewed": "You already rated this item.",
+      "invalid_name": "Use a short name without numbers or links.",
+      "invalid_photo": "Photo not accepted (PNG, JPEG or WebP, up to 3 MB).",
+      "pending": "",
+      "published": "",
+      "error": "Could not send. Please try again."
+    }
   }
 }

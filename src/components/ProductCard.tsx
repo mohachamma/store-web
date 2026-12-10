@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import type { ProductSummary } from "@/lib/api/types";
 import { ColorDots } from "./ColorDots";
 import { Price } from "./Price";
+import { Stars } from "./Stars";
 
 /**
  * Shared product card: photo on light grey, small bold uppercase name, price, color dots.
@@ -66,6 +67,12 @@ export function ProductCard({
         {product.brand ? <p className="truncate text-[10px] uppercase tracking-[0.14em] text-muted">{product.brand.name}</p> : null}
         <h3 className="label line-clamp-2">{product.name}</h3>
         <Price value={product.price} compareAt={product.compareAtPrice} className="text-[11px] text-muted" />
+        {product.rating ? (
+          <p className="flex items-center gap-1 text-[10px] text-muted">
+            <Stars value={product.rating.average} size={11} label={t("ratingLabel", { average: product.rating.average, count: product.rating.count })} />
+            <span className="tabular-nums" aria-hidden>({product.rating.count})</span>
+          </p>
+        ) : null}
       </div>
     </Link>
       <div className="px-0.5">

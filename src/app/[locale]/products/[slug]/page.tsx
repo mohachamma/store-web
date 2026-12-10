@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { ProductCard } from "@/components/ProductCard";
 import { Row } from "@/components/Row";
 import { JsonLd } from "@/components/JsonLd";
+import { ProductReviews } from "@/components/ProductReviews";
 import { Breadcrumbs, type Crumb } from "@/components/Breadcrumbs";
 import { departmentPage } from "@/components/DepartmentPage";
 import { categoryHref, departmentOf, DEPT_PATH } from "@/lib/departments";
@@ -37,11 +38,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductPage({ params }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const [t, product, related, rules] = await Promise.all([
+  const [t, product, related, rules, reviews] = await Promise.all([
     getTranslations("product"),
     api.getProduct(slug, locale),
     api.getRelated(slug, locale),
     api.getShippingRules().catch(() => ({ freeShippingOver: null })),
+    api.getReviews(slug, { sort: "recent", limit: 6 }, locale).catch(() => null),
   ]);
   if (!product) notFound();
 
@@ -84,6 +86,19 @@ export default async function ProductPage({ params }: Props) {
         offerCount: product.variants.length || 1,
         availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       },
+      // Verified reviews (delivered orders only), so search results can show the stars.
+      ...(reviews?.enabled && reviews.summary.count > 0 && reviews.summary.average
+        ? {
+            aggregateRating: { "@type": "AggregateRating", ratingValue: reviews.summary.average, reviewCount: reviews.summary.count, bestRating: 5, worstRating: 1 },
+            review: reviews.items.slice(0, 3).map((r) => ({
+              "@type": "Review",
+              author: { "@type": "Person", name: r.name },
+              datePublished: r.createdAt.slice(0, 10),
+              reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+              ...(r.body ? { reviewBody: r.body } : {}),
+            })),
+          }
+        : {}),
     },
   ];
 
@@ -95,6 +110,7 @@ export default async function ProductPage({ params }: Props) {
         <div className="mx-auto grid max-w-6xl md:grid-cols-[1.15fr_1fr] md:gap-12 md:px-6 md:pt-4">
           <ProductView product={product} freeShippingOver={rules.freeShippingOver} breadcrumb={<Breadcrumbs items={crumbs} className="mb-3" />} />
         </div>
+        {reviews?.enabled ? <ProductReviews slug={product.slug} initial={reviews} /> : null}
         {related.length ? (
           <div className="mt-6">
             <Row title={t("related")}>

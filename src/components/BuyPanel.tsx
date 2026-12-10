@@ -15,6 +15,7 @@ import { BellIcon, HeartIcon } from "./icons";
 import { NotifyMe } from "./NotifyMe";
 import { Price } from "./Price";
 import { SizeGuide } from "./SizeGuide";
+import { Stars } from "./Stars";
 
 /** Name, price, black pill "Add to cart", round size chips and description. */
 export function BuyPanel({ product, color, onColor, breadcrumb, freeShippingOver = null }: { product: Product; color: string | null; onColor: (c: string) => void; /** Accueil › Homme › Vestes… (rendered on the server). */ breadcrumb?: React.ReactNode; freeShippingOver?: number | null }) {
@@ -88,6 +89,13 @@ export function BuyPanel({ product, color, onColor, breadcrumb, freeShippingOver
           {product.brand ? <Link href={`/brands/${product.brand.slug}`} className="block truncate text-[10px] uppercase tracking-[0.14em] text-muted underline-offset-4 hover:underline">{product.brand.name}</Link> : null}
           <h1 className="label text-[13px]">{product.name}</h1>
           <Price value={variant?.price ?? product.price} compareAt={variant?.compareAtPrice ?? product.compareAtPrice} className="text-xs text-muted" />
+          {product.rating ? (
+            <a href="#reviews" className="flex items-center gap-1.5 text-[11px] text-muted underline-offset-4 hover:underline">
+              <Stars value={product.rating.average} size={13} />
+              <span className="tabular-nums">{product.rating.average.toLocaleString(locale === "ar" ? "ar-DZ" : locale)}</span>
+              <span>· {t("reviewsCount", { count: product.rating.count })}</span>
+            </a>
+          ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <button

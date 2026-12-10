@@ -60,6 +60,10 @@ export type CreateOrderBody = S["CreateOrderBody"];
 export type QuoteInput = Pick<CreateOrderBody, "items" | "wilayaCode" | "deliveryType" | "discountCode"> & { locale?: Locale };
 
 /** API refusals (out of stock, invalid code, …) are results, not exceptions, so the UI can explain them. */
+export type Review = components["schemas"]["Review"];
+export type ReviewList = components["schemas"]["ReviewList"];
+export type ReviewQuery = { sort?: "recent" | "best" | "worst"; photos?: boolean; rating?: number; limit?: number; offset?: number };
+
 export type Result<T> = { ok: true; value: T } | { ok: false; code: string; message: string };
 
 export type SortKey = "newest" | "price_asc" | "price_desc" | "discount";
@@ -120,6 +124,10 @@ export interface StoreApi {
   getStoreInfo(locale: Locale): Promise<StoreInfo>;
   subscribeNewsletter(email: string): Promise<Result<{ ok: true }>>;
   /** "Tell me when it is back": a WhatsApp number for a sold-out size (409 `in_stock` when it can be ordered now). */
+  /** Published reviews of a product + star summary (null for an unknown product). */
+  getReviews(slug: string, query: ReviewQuery, locale: Locale): Promise<ReviewList | null>;
+  /** A review of one piece of a delivered order (multipart: orderItemId, rating, name, body, locale, photos[]). */
+  submitReview(orderNumber: number, token: string, form: FormData): Promise<Result<{ status: "pending" | "published" }>>;
   requestStockAlert(input: { variantId: string; phone: string; locale: Locale }): Promise<Result<{ ok: true }>>;
   getMe(token: string): Promise<MeProfile | null>;
   updateMe(token: string, input: { name: string | null; phone: string | null }): Promise<Result<MeProfile>>;
