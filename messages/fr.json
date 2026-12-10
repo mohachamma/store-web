@@ -343,5 +343,54 @@
     "previous": "Look précédent",
     "next": "Look suivant",
     "colorVersions": "Couleurs disponibles pour ce look"
+  },
+  "sizeGuide": {
+    "open": "Guide des tailles",
+    "title": "Guide des tailles",
+    "close": "Fermer",
+    "unavailable": "Impossible de charger le guide des tailles.",
+    "tabs": {
+      "table": "Tailles",
+      "finder": "Trouver ma taille",
+      "measure": "Comment mesurer"
+    },
+    "size": "Taille",
+    "unit": "Unité",
+    "units": {
+      "cm": "cm",
+      "in": "in"
+    },
+    "kg": "kg",
+    "inCm": "Mesures en centimètres.",
+    "inInches": "Mesures en pouces (converties, approximatives).",
+    "you": "vous",
+    "tableHint": "Taille conseillée pour vous : {size}.",
+    "change": "Modifier",
+    "finderCta": "Pas sûr de votre taille ?",
+    "finderCtaHint": "Indiquez votre taille et votre poids, on vous conseille.",
+    "finderIntro": "Indiquez votre stature, votre poids et la coupe que vous aimez : nous vous conseillons une taille d'après le tableau de cette pièce.",
+    "height": "Stature",
+    "weight": "Poids",
+    "fit": "Vous la préférez…",
+    "fits": {
+      "fitted": "Ajustée",
+      "regular": "Normale",
+      "loose": "Ample"
+    },
+    "yourSize": "Taille conseillée",
+    "nearest": "Vous êtes un peu en dehors du tableau : voici la taille la plus proche.",
+    "choose": "Choisir la taille {size}",
+    "soldOutInColor": "Cette taille est épuisée dans cette couleur. Essayez une autre couleur.",
+    "notOffered": "Cette taille n'existe pas pour cette pièce.",
+    "noMatch": "Aucune taille du tableau ne correspond. Comparez avec les mesures ou contactez-nous.",
+    "enterBoth": "Indiquez la stature (cm) et le poids (kg).",
+    "remembered": "Votre stature et votre poids restent sur cet appareil seulement, pour la prochaine fois.",
+    "diagram": "Schéma des mesures"
+  },
+  "consent": {
+    "text": "Nous utilisons des cookies publicitaires (Facebook, TikTok) pour mesurer et améliorer nos publicités. Vous acceptez ?",
+    "accept": "J'accepte",
+    "decline": "Non merci",
+    "privacy": "Confidentialité"
   }
 }

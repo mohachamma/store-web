@@ -143,3 +143,10 @@ export const HomeIcon = ({ filled, ...p }: P & { filled?: boolean }) => (
     <path d="M4 11 12 4l8 7v8.5a1 1 0 0 1-1 1h-4.5v-5.5h-5v5.5H5a1 1 0 0 1-1-1V11Z" />
   </svg>
 );
+
+export const RulerIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3 15.5 15.5 3 21 8.5 8.5 21z" />
+    <path d="m7 11.5 1.8 1.8M9.8 8.7l1.2 1.2M12.6 5.9l1.8 1.8M10.2 14.6l1.2 1.2" />
+  </svg>
+);

@@ -12,12 +12,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CheckoutPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [wilayas, rules, methods] = await Promise.all([api.getWilayas(locale), api.getShippingRules(), api.getPaymentMethods()]);
+  const [wilayas, rules, methods, site] = await Promise.all([api.getWilayas(locale), api.getShippingRules(), api.getPaymentMethods(), api.getSite(locale)]);
   return (
     <>
       <Header variant="detail" />
       <main>
-        <CheckoutForm wilayas={wilayas} rules={rules} cardAvailable={methods.card} />
+        <CheckoutForm wilayas={wilayas} rules={rules} cardAvailable={methods.card} tracking={site.tracking} />
       </main>
     </>
   );

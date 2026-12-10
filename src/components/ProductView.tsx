@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Product } from "@/lib/api/types";
+import { track } from "@/lib/pixels";
 import { BuyPanel } from "./BuyPanel";
 import { ProductGallery } from "./ProductGallery";
 
@@ -26,6 +27,9 @@ export function ProductView({ product, breadcrumb }: { product: Product; breadcr
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from the URL after hydration
     if (match) setColor(match);
   }, [product.variants]);
+  useEffect(() => {
+    track("ViewContent", [{ id: product.id, name: product.name, price: product.price, quantity: 1 }]);
+  }, [product.id, product.name, product.price]);
   const images = imagesForColor(product.images, color);
   return (
     <>

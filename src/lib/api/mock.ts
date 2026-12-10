@@ -2,6 +2,7 @@
 import type { Locale } from "@/i18n/routing";
 import { findBundles, unitsOf } from "@/lib/looks";
 import type {
+  SizeGuide,
   CatalogFilters,
   ProductQuery,
   Category,
@@ -114,6 +115,28 @@ const brandOf = (slug: string) => {
   return { slug: bslug, name: bname };
 };
 
+const L = (ar: string, fr: string, en: string) => ({ ar, fr, en });
+/** One sample size guide for apparel and one for shoes (mock mode only). */
+function mockGuide(id: string, locale: Locale): SizeGuide | null {
+  const pick = (v: { ar: string; fr: string; en: string }) => v[locale];
+  if (id === "sg_shoes")
+    return {
+      id, title: pick(L("دليل مقاسات الأحذية", "Guide des pointures", "Shoe size guide")), intro: null, unit: "cm",
+      columns: [{ key: "eu", label: pick(L("أوروبي", "EU", "EU")) }, { key: "uk", label: "UK" }, { key: "foot", label: pick(L("طول القدم", "Longueur du pied", "Foot length")) }],
+      rows: [["39", "6", "24.6"], ["40", "6.5", "25.3"], ["41", "7.5", "26"], ["42", "8", "26.6"], ["43", "9", "27.3"], ["44", "9.5", "28"]].map(([size, uk, foot]) => ({ size: size!, values: [size!, uk!, foot!], fit: null })),
+      howToMeasure: pick(L("- ضع قدمك على ورقة مقابل الحائط.\n- علّم أطول نقطة وقِس المسافة بالسنتيمتر.", "- Posez le pied sur une feuille contre un mur.\n- Marquez le point le plus long et mesurez en cm.", "- Stand on a sheet of paper against a wall.\n- Mark the longest point and measure in cm.")),
+      image: null, fitNote: null, hasFinder: false,
+    };
+  if (id !== "sg_apparel") return null;
+  return {
+    id, title: pick(L("دليل المقاسات", "Guide des tailles", "Size guide")), intro: pick(L("قياسات الجسم بالسنتيمتر.", "Mesures du corps en centimètres.", "Body measurements in centimetres.")), unit: "cm",
+    columns: [{ key: "chest", label: pick(L("الصدر", "Poitrine", "Chest")) }, { key: "waist", label: pick(L("الخصر", "Taille", "Waist")) }, { key: "length", label: pick(L("الطول الكلي", "Longueur", "Length")) }],
+    rows: ([["XS", "84-88", "70-74", "68", 155, 165, 45, 55], ["S", "88-94", "74-80", "70", 160, 170, 52, 64], ["M", "94-100", "80-86", "72", 168, 178, 62, 74], ["L", "100-106", "86-92", "74", 174, 184, 72, 84], ["XL", "106-112", "92-98", "76", 178, 190, 82, 94]] as const).map(([size, a, b, c, h1, h2, w1, w2]) => ({ size, values: [a, b, c], fit: { heightMin: h1, heightMax: h2, weightMin: w1, weightMax: w2 } })),
+    howToMeasure: pick(L("- الصدر: قِس حول أعرض جزء من الصدر تحت الإبطين.\n- الخصر: قِس حول أضيق جزء من البطن.\n- الطول: من أعلى الكتف إلى أسفل القطعة.", "- Poitrine : autour de la partie la plus large, sous les bras.\n- Taille : autour de la partie la plus fine.\n- Longueur : du haut de l'épaule au bas du vêtement.", "- Chest: around the fullest part, under the arms.\n- Waist: around the narrowest part.\n- Length: from the top of the shoulder to the hem.")),
+    image: null, fitNote: pick(L("قصّة عادية. إن كنت بين مقاسين فاختر الأكبر لراحة أكثر.", "Coupe normale. Entre deux tailles, prenez la plus grande pour plus d'aisance.", "Regular fit. Between two sizes, take the larger one for more room.")), hasFinder: true,
+  };
+}
+
 function toProduct(s: Seed, locale: Locale): Product {
   const sizes = s.shoes ? SHOES : APPAREL;
   const name = s.name[locale];
@@ -131,6 +154,7 @@ function toProduct(s: Seed, locale: Locale): Product {
     description: s.description[locale],
     audience: WOMEN.has(s.slug) ? "women" : MEN.has(s.slug) ? "men" : "unisex",
     categoryPath: [toCategory(s.category, locale)],
+    sizeGuide: mockGuide(s.shoes ? "sg_shoes" : "sg_apparel", locale),
     images: [1, 2, 3].map((n) => ({ ...img(s.art, n, name), color: null })),
     sizes,
     variants: sizes.map((size, i) => ({
@@ -400,10 +424,12 @@ export const mockApi: StoreApi = {
     if (!l || !card) return delay(null);
     const items = l.slugs.flatMap((slug, i) => {
       const p = all(locale).find((x) => x.slug === slug);
-      return p ? [{ ...summary(p), variants: p.variants, lookColor: l.colors[i] ?? null }] : [];
+      return p ? [{ ...summary(p), variants: p.variants, lookColor: l.colors[i] ?? null, sizeGuideId: p.sizeGuide?.id ?? null }] : [];
     });
     return delay({ id, image: card.image, name: card.name, discountPercent: card.discountPercent, items, pieceColors: card.pieceColors, versions: card.versions });
   },
+
+  getSizeGuide: (id, locale) => delay(mockGuide(id, locale)),
 
   listProducts: (query, locale) => delay(filterMock(query, locale).slice(query.offset ?? 0, (query.offset ?? 0) + (query.limit ?? 48)).map(summary)),
 
@@ -466,6 +492,7 @@ export const mockApi: StoreApi = {
         en: "We are an independent store, not affiliated with any brand. All trademarks and logos mentioned belong to their respective owners.",
       }[locale],
       brand: { name: "Store", logoUrl: null, iconUrl: null },
+      tracking: { metaPixelId: null, tiktokPixelId: null, purchaseOn: "confirmed", consentRequired: true, consentText: null },
     }),
 
   getWilayas: (locale) => delay(wilayas.map((w) => ({ code: w.code, name: locale === "ar" ? w.ar : w.fr, homeFee: w.home, deskFee: w.desk })) as Wilaya[]),

@@ -12,6 +12,8 @@ export type Category = S["CategoryRef"];
 export type Variant = S["Variant"];
 export type ProductSummary = S["ProductSummary"];
 export type Product = S["Product"];
+export type SizeGuide = NonNullable<S["SizeGuide"]>;
+export type SiteTracking = S["Site"]["tracking"];
 export type Look = S["Look"];
 export type LookDetail = S["LookDetail"];
 export type LookItem = LookDetail["items"][number];
@@ -85,6 +87,8 @@ export interface StoreApi {
   getProduct(slug: string, locale: Locale): Promise<Product | null>;
   /** A look with its pieces (sizes, colors, stock) for the "shop the look" sheet; null when unknown or hidden. */
   getLook(id: string, locale: Locale): Promise<LookDetail | null>;
+  /** A size guide (labels in the visitor's language); null when unknown. */
+  getSizeGuide(id: string, locale: Locale): Promise<SizeGuide | null>;
   listProducts(query: ProductQuery, locale: Locale): Promise<ProductSummary[]>;
   /** Filter options for a search + how many products match (sort / paging are ignored). */
   getFilters(query: ProductQuery, locale: Locale): Promise<CatalogFilters>;
@@ -100,7 +104,7 @@ export interface StoreApi {
   quote(input: QuoteInput): Promise<Result<OrderQuote>>;
   /** `token`: the signed-in customer's access token, so the order shows up in their history. */
   /** `client.ip`: the visitor's address as seen by the storefront's server (forwarded to the API only when STOREFRONT_SECRET is set). */
-  createOrder(body: CreateOrderBody, token?: string | null, client?: { ip?: string | null }): Promise<Result<OrderCreated>>;
+  createOrder(body: CreateOrderBody, token?: string | null, client?: { ip?: string | null; ua?: string | null }): Promise<Result<OrderCreated>>;
   getOrder(orderNumber: number, token: string, locale: Locale): Promise<OrderView | null>;
   // Customer accounts (the token is the access token kept in the httpOnly cookie).
   login(email: string, password: string): Promise<Result<LoginResult>>;

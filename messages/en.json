@@ -343,5 +343,54 @@
     "previous": "Previous look",
     "next": "Next look",
     "colorVersions": "Colors available for this look"
+  },
+  "sizeGuide": {
+    "open": "Size guide",
+    "title": "Size guide",
+    "close": "Close",
+    "unavailable": "The size guide could not be loaded.",
+    "tabs": {
+      "table": "Sizes",
+      "finder": "Find my size",
+      "measure": "How to measure"
+    },
+    "size": "Size",
+    "unit": "Unit",
+    "units": {
+      "cm": "cm",
+      "in": "in"
+    },
+    "kg": "kg",
+    "inCm": "Measurements in centimetres.",
+    "inInches": "Measurements in inches (converted, approximate).",
+    "you": "you",
+    "tableHint": "Your suggested size: {size}.",
+    "change": "Change",
+    "finderCta": "Not sure of your size?",
+    "finderCtaHint": "Enter your height and weight and we'll suggest one.",
+    "finderIntro": "Enter your height, weight and the fit you like, and we'll suggest a size from this piece's chart.",
+    "height": "Height",
+    "weight": "Weight",
+    "fit": "You like it…",
+    "fits": {
+      "fitted": "Fitted",
+      "regular": "Regular",
+      "loose": "Loose"
+    },
+    "yourSize": "Your suggested size",
+    "nearest": "You're slightly outside the chart: this is the closest size.",
+    "choose": "Choose size {size}",
+    "soldOutInColor": "This size is sold out in the chosen color. Try another color.",
+    "notOffered": "This size isn't made for this piece.",
+    "noMatch": "No size in the chart fits this height and weight. Check the measurements or contact us.",
+    "enterBoth": "Enter your height (cm) and weight (kg).",
+    "remembered": "Your height and weight stay on this device only, to make it quicker next time.",
+    "diagram": "Measurement diagram"
+  },
+  "consent": {
+    "text": "We use advertising cookies (Facebook, TikTok) to measure and improve our ads. Do you agree?",
+    "accept": "Accept",
+    "decline": "No thanks",
+    "privacy": "Privacy policy"
   }
 }

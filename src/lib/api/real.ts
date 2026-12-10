@@ -47,9 +47,10 @@ async function send<R>(method: string, path: string, body: unknown, token?: stri
  * The visitor's address, for the API's one-way "same connection" fingerprint (never stored as an address; erased after 90 days).
  * The API only believes it when we prove who we are with the shared secret STOREFRONT_SECRET (server-side only, same value as in store-api).
  */
-const forwardClient = (client?: { ip?: string | null }): Record<string, string> => {
+const forwardClient = (client?: { ip?: string | null; ua?: string | null }): Record<string, string> => {
   const secret = process.env.STOREFRONT_SECRET;
-  return secret && client?.ip ? { "x-client-ip": client.ip, "x-storefront-secret": secret } : {};
+  if (!secret || !(client?.ip || client?.ua)) return {};
+  return { "x-storefront-secret": secret, ...(client.ip ? { "x-client-ip": client.ip } : {}), ...(client.ua ? { "x-client-ua": client.ua.slice(0, 400) } : {}) };
 };
 
 const post = <R>(path: string, body: unknown, token?: string | null, extra?: Record<string, string>) => send<R>("POST", path, body, token, extra);
@@ -79,6 +80,7 @@ export const realApi: StoreApi = {
   getCollection: (slug, locale) => get<Ret<"getCollection">>(`/catalog/collections/${encodeURIComponent(slug)}`, locale),
   getProduct: (slug, locale) => get<Ret<"getProduct">>(`/catalog/products/${encodeURIComponent(slug)}`, locale),
   getLook: (id, locale) => get<Ret<"getLook">>(`/catalog/looks/${encodeURIComponent(id)}`, locale),
+  getSizeGuide: (id, locale) => get<Ret<"getSizeGuide">>(`/catalog/size-guides/${encodeURIComponent(id)}`, locale),
   listProducts: (query, locale) => must(get<Ret<"listProducts">>("/catalog/products", locale, listParams(query, true))),
   getFilters: (query, locale) => must(get<Ret<"getFilters">>("/catalog/filters", locale, listParams(query, false))),
   getBrandPage: (slug, locale) => get<Ret<"getBrandPage">>(`/catalog/brands/${encodeURIComponent(slug)}`, locale),
