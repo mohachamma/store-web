@@ -119,6 +119,8 @@ export interface StoreApi {
   getPage(slug: string, locale: Locale): Promise<InfoPage | null>;
   getStoreInfo(locale: Locale): Promise<StoreInfo>;
   subscribeNewsletter(email: string): Promise<Result<{ ok: true }>>;
+  /** "Tell me when it is back": a WhatsApp number for a sold-out size (409 `in_stock` when it can be ordered now). */
+  requestStockAlert(input: { variantId: string; phone: string; locale: Locale }): Promise<Result<{ ok: true }>>;
   getMe(token: string): Promise<MeProfile | null>;
   updateMe(token: string, input: { name: string | null; phone: string | null }): Promise<Result<MeProfile>>;
   getMyOrders(token: string): Promise<MyOrder[] | null>;

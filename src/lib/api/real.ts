@@ -104,6 +104,7 @@ export const realApi: StoreApi = {
   getPage: (slug, locale) => get<Ret<"getPage">>(`/catalog/pages/${encodeURIComponent(slug)}`, locale),
   getStoreInfo: (locale) => must(get<Ret<"getStoreInfo">>("/catalog/store-info", locale)),
   subscribeNewsletter: (email) => post("/newsletter", { email }),
+  requestStockAlert: (input) => post("/stock-alerts", input),
   login: (email, password) => post("/auth/login", { email, password }),
   register: (input) => post("/auth/register", input),
   getMe: (token) => getAuthed<Ret<"getMe">>("/me", token) as Promise<Ret<"getMe">>,
