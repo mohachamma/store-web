@@ -5,6 +5,9 @@ import { AutoRefresh } from "@/components/AutoRefresh";
 import { Header } from "@/components/Header";
 import { OrderTimeline } from "@/components/OrderTimeline";
 import { Price } from "@/components/Price";
+import { colorLabel } from "@/lib/colors";
+import { ReviewForm } from "@/components/ReviewForm";
+import { Stars } from "@/components/Stars";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
@@ -22,7 +25,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const n = Number(number);
   if (!Number.isInteger(n) || n <= 0 || !token) notFound();
-  const [t, order] = await Promise.all([getTranslations("order"), api.getOrder(n, token, locale)]);
+  const [t, tc, order] = await Promise.all([getTranslations("order"), getTranslations("colors"), api.getOrder(n, token, locale)]);
   if (!order) notFound();
 
   return (
@@ -86,12 +89,25 @@ export default async function OrderPage({ params, searchParams }: Props) {
           <h2 className="label pt-2">{t("items")}</h2>
           <ul className="divide-y divide-line">
             {order.items.map((i, k) => (
-              <li key={k} className="flex items-center justify-between gap-3 py-3 text-sm">
-                <span className="min-w-0">
-                  <span className="label block truncate">{i.name}</span>
-                  <span className="text-[11px] text-muted">{i.size} × {i.quantity}</span>
-                </span>
-                <Price value={i.lineTotal} className="text-xs font-semibold" />
+              <li key={i.id ?? k} className="space-y-2 py-3 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="min-w-0">
+                    <span className="label block truncate">{i.name}</span>
+                    <span className="text-[11px] text-muted">{i.size} × {i.quantity}</span>
+                  </span>
+                  <Price value={i.lineTotal} className="text-xs font-semibold" />
+                </div>
+                {i.review ? (
+                  <p className="flex items-center gap-2 text-[11px] text-muted">
+                    <Stars value={i.review.rating} size={12} label={t("yourRating", { rating: i.review.rating })} />
+                    {i.review.status === "published" ? t("reviewPublished") : i.review.status === "pending" ? t("reviewPending") : t("reviewHidden")}
+                  </p>
+                ) : order.canReview && i.productSlug ? (
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-mist px-3 py-2">
+                    <span className="text-[11px] text-muted">{t("reviewAsk")}</span>
+                    <ReviewForm orderNumber={order.orderNumber} token={token} itemId={i.id} label={`${i.name} — ${i.size}${i.color ? ` · ${colorLabel(tc, i.color)}` : ""}`} />
+                  </div>
+                ) : null}
               </li>
             ))}
           </ul>

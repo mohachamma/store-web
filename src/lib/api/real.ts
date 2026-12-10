@@ -105,6 +105,16 @@ export const realApi: StoreApi = {
   getStoreInfo: (locale) => must(get<Ret<"getStoreInfo">>("/catalog/store-info", locale)),
   subscribeNewsletter: (email) => post("/newsletter", { email }),
   requestStockAlert: (input) => post("/stock-alerts", input),
+  getReviews: (slug, q, locale) =>
+    get<Ret<"getReviews">>(`/catalog/products/${encodeURIComponent(slug)}/reviews`, locale, {
+      sort: q.sort, photos: q.photos ? "true" : undefined, rating: q.rating ? String(q.rating) : undefined, limit: String(q.limit ?? 6), offset: q.offset ? String(q.offset) : undefined,
+    }),
+  submitReview: async (orderNumber, token, form) => {
+    const res = await fetch(`${BASE}/orders/${orderNumber}/reviews?token=${encodeURIComponent(token)}`, { method: "POST", cache: "no-store", body: form });
+    if (res.ok) return { ok: true, value: (await res.json()) as { status: "pending" | "published" } };
+    const err = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
+    return { ok: false, code: err?.error?.code ?? `http_${res.status}`, message: err?.error?.message ?? "Request failed" };
+  },
   login: (email, password) => post("/auth/login", { email, password }),
   register: (input) => post("/auth/register", input),
   getMe: (token) => getAuthed<Ret<"getMe">>("/me", token) as Promise<Ret<"getMe">>,

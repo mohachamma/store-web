@@ -150,6 +150,8 @@ function toProduct(s: Seed, locale: Locale): Product {
     image: img(s.art, 1, name),
     category: toCategory(s.category, locale),
     isNew: Boolean(s.isNew),
+    // A few sample products carry stars, so cards and the product page can be seen with reviews.
+    rating: s.slug.length % 3 === 0 ? null : { average: [4.6, 4.2, 4.8, 3.9][s.slug.length % 4]!, count: 3 + (s.slug.length % 9) },
     colors: [s.art.split("-")[1] ?? "default", ...(s.alsoIn ?? [])].map((c) => ({ name: c, hex: MOCK_HEX[c] ?? null, image: null })),
     description: s.description[locale],
     audience: WOMEN.has(s.slug) ? "women" : MEN.has(s.slug) ? "men" : "unisex",
@@ -187,6 +189,7 @@ const summary = (p: Product): ProductSummary => ({
   category: p.category,
   brand: p.brand,
   isNew: p.isNew,
+  rating: p.rating,
   colors: [...new Map(p.variants.filter((v) => v.color).map((v) => [v.color, { name: v.color, hex: v.colorHex, image: p.images.find((i) => i.color === v.color)?.url ?? null }])).values()],
 });
 
@@ -522,7 +525,8 @@ export const mockApi: StoreApi = {
       orderNumber, status: "pending", paymentMethod: "cod", paymentStatus: "unpaid", deliveryType: body.deliveryType,
       wilaya: wilayas.find((w) => w.code === body.wilayaCode)?.ar ?? "", subtotal: priced.value.subtotal, shippingFee: priced.value.shippingFee,
       discountTotal: priced.value.discountTotal, lookDiscount: priced.value.lookDiscount, total: priced.value.total, trackingNumber: null, deliveryStatus: null, carrierTrackingUrl: null, whatsappConfirmUrl: `https://wa.me/213550000000?text=${encodeURIComponent(`مرحباً، أؤكد طلبي رقم #${orderNumber} ✅`)}`, createdAt: new Date().toISOString(),
-      items: priced.value.items.map(({ name, size, color, unitPrice, quantity, lineTotal }) => ({ name, size, color, unitPrice, quantity, lineTotal })),
+      canReview: false,
+      items: priced.value.items.map(({ productSlug, name, size, color, unitPrice, quantity, lineTotal }) => ({ id: crypto.randomUUID(), name, size, color, unitPrice, quantity, lineTotal, productSlug, image: null, review: null })),
     });
     return { ok: true, value: { orderNumber, token, status: "pending", paymentMethod: "cod", checkoutUrl: null, subtotal: priced.value.subtotal, shippingFee: priced.value.shippingFee, discountTotal: priced.value.discountTotal, total: priced.value.total } };
   },
@@ -545,6 +549,22 @@ export const mockApi: StoreApi = {
   },
   getStoreInfo: async () => ({ phone: "0550 12 34 56", email: "hello@store.test", address: "الجزائر العاصمة", hours: "كل يوم 9:00 – 18:00", whatsappUrl: "https://wa.me/213550123456", siteTitle: null, siteDescription: null }),
   subscribeNewsletter: async () => ({ ok: true, value: { ok: true } }),
+  getReviews: async (slug, q) => {
+    const p = seeds.find((s) => s.slug === slug);
+    if (!p) return null;
+    const base = [
+      { rating: 5, name: "أمينة ب.", body: "القماش ممتاز والمقاس مضبوط تماماً. وصلني في يومين.", photos: [`/placeholders/${p.art}-1.svg`] },
+      { rating: 4, name: "Karim", body: "Très bonne qualité, la taille taille un peu grand : prenez une taille en dessous.", photos: [] },
+      { rating: 5, name: "Sara", body: "", photos: [] },
+      { rating: 3, name: "يونس", body: "جيد لكن اللون أفتح قليلاً من الصورة.", photos: [] },
+    ].map((r, i) => ({ ...r, id: `rv_${slug}_${i}`, size: "M", color: p.art.split("-")[1] ?? "", createdAt: new Date(Date.now() - (i + 1) * 5 * 864e5).toISOString(), reply: i === 3 ? { text: "شكراً يونس، سنضيف صورة أوضح للون.", at: new Date().toISOString() } : null }));
+    let items = base.filter((r) => (!q.photos || r.photos.length) && (!q.rating || r.rating === q.rating));
+    if (q.sort === "best") items = [...items].sort((a, b) => b.rating - a.rating);
+    if (q.sort === "worst") items = [...items].sort((a, b) => a.rating - b.rating);
+    const off = q.offset ?? 0;
+    return { enabled: true, summary: { average: 4.3, count: 4, distribution: [0, 0, 1, 1, 2], withPhotos: 1 }, items: items.slice(off, off + (q.limit ?? 6)), total: items.length };
+  },
+  submitReview: async (_n, _t, form) => (Number(form.get("rating")) >= 1 ? { ok: true, value: { status: "pending" } } : { ok: false, code: "validation_error", message: "Rating" }),
   requestStockAlert: async ({ phone }) => {
     return /^(?:\+?213|0)?[5-7]\d{8}$/.test(phone.replace(/[\s.-]/g, "")) ? { ok: true, value: { ok: true } } : { ok: false, code: "invalid_phone", message: "Invalid phone" };
   },

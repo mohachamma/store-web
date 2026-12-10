@@ -72,7 +72,9 @@
     "new": "Nouveau",
     "color": "Couleur",
     "notifyMe": "Prévenez-moi",
-    "sizeSoldOut": "Taille {size} épuisée. Touchez « Prévenez-moi » pour être averti sur WhatsApp à son retour."
+    "sizeSoldOut": "Taille {size} épuisée. Touchez « Prévenez-moi » pour être averti sur WhatsApp à son retour.",
+    "ratingLabel": "{average} sur 5 ({count} avis)",
+    "reviewsCount": "{count, plural, =1 {1 avis} other {# avis}}"
   },
   "cart": {
     "title": "Panier ({count})",
@@ -254,7 +256,12 @@
       "shipped": "En route",
       "delivered": "Livrée"
     },
-    "trackAtCarrier": "Suivre le colis sur le site du transporteur"
+    "trackAtCarrier": "Suivre le colis sur le site du transporteur",
+    "yourRating": "Votre note : {rating} sur 5",
+    "reviewPublished": "Avis publié",
+    "reviewPending": "Avis en cours de vérification",
+    "reviewHidden": "Avis non publié",
+    "reviewAsk": "Comment trouvez-vous cet article ?"
   },
   "newsletter": {
     "email": "Votre e-mail",
@@ -416,5 +423,56 @@
     "left": "Plus que <b>{amount}</b> pour la livraison gratuite",
     "done": "🎉 La livraison est offerte pour votre commande",
     "label": "Progression vers la livraison gratuite"
+  },
+  "reviews": {
+    "title": "Avis clients",
+    "none": "Pas encore d'avis. Les clients qui ont reçu leur commande peuvent noter l'article depuis la page de leur commande.",
+    "averageLabel": "{average} sur 5",
+    "basedOn": "{count, plural, =1 {sur 1 avis} other {sur # avis}}",
+    "starsN": "{count, plural, =1 {1 étoile} other {# étoiles}}",
+    "all": "Tous",
+    "withPhotos": "Avec photos ({count})",
+    "sort": "Trier",
+    "sortRecent": "Plus récents",
+    "sortBest": "Meilleures notes",
+    "sortWorst": "Notes les plus basses",
+    "verified": "Achat vérifié",
+    "size": "Taille {size}",
+    "openPhoto": "Voir la photo",
+    "close": "Fermer",
+    "storeReply": "Réponse de la boutique",
+    "noMatch": "Aucun avis pour ce choix.",
+    "more": "Voir plus",
+    "verifiedNote": "Tous les avis viennent de clients qui ont reçu leur commande."
+  },
+  "reviewForm": {
+    "open": "Noter",
+    "title": "Noter cet article",
+    "close": "Fermer",
+    "rating": "Votre note",
+    "starsN": "{count, plural, =1 {1 étoile} other {# étoiles}}",
+    "name": "Nom affiché",
+    "namePlaceholder": "ex. Amina B.",
+    "body": "Votre avis (facultatif)",
+    "bodyPlaceholder": "Taille, qualité, tissu…",
+    "photos": "Photos (jusqu'à 3, facultatif)",
+    "addPhoto": "Ajouter une photo",
+    "removePhoto": "Retirer la photo",
+    "submit": "Envoyer l'avis",
+    "sending": "Envoi…",
+    "note": "Seul votre nom affiché apparaît, jamais votre téléphone ni votre adresse.",
+    "thanksPending": "Merci ! Votre avis apparaîtra sur la page du produit après vérification.",
+    "thanksPublished": "Merci ! Votre avis est maintenant visible sur la page du produit.",
+    "ok": "OK",
+    "errors": {
+      "no_rating": "Choisissez une note.",
+      "not_delivered": "Vous pourrez noter après réception de la commande.",
+      "already_reviewed": "Vous avez déjà noté cet article.",
+      "invalid_name": "Écrivez un nom court, sans chiffres ni liens.",
+      "invalid_photo": "Photo refusée (PNG, JPEG ou WebP, 3 Mo max).",
+      "pending": "",
+      "published": "",
+      "error": "Envoi impossible. Réessayez."
+    }
   }
 }
