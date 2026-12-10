@@ -341,6 +341,7 @@
     "keepShopping": "Keep shopping",
     "unavailable": "This look is not available right now.",
     "previous": "Previous look",
-    "next": "Next look"
+    "next": "Next look",
+    "colorVersions": "Colors available for this look"
   }
 }

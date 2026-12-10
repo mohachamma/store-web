@@ -10,6 +10,7 @@ import type { Look, LookDetail, LookItem } from "@/lib/api/types";
 import { cart } from "@/lib/cart";
 import { colorLabel } from "@/lib/colors";
 import { formatDZD } from "@/lib/format";
+import { MAIN_PHOTO, lookPhotos, matchPhoto } from "@/lib/looks";
 import { CloseIcon } from "./icons";
 
 type Choice = { on: boolean; color: string | null; size: string | null };
@@ -25,10 +26,13 @@ const colorsOf = (item: LookItem) =>
   }, []);
 const variantsOf = (item: LookItem, color: string | null) => item.variants.filter((v) => !color || !v.color || same(v.color, color));
 
-/** First pick of a piece: the color worn in the photo (else the first in stock), and its size when there is only one. */
-function initialPick(item: LookItem): Choice {
+/**
+ * First pick of a piece: the color worn in the photo on screen (else the first in stock), and its size when
+ * there is only one.
+ */
+function initialPick(item: LookItem, worn: string | null): Choice {
   const colors = colorsOf(item);
-  const color = colors.find((c) => same(c.name, item.lookColor) && c.inStock)?.name ?? colors.find((c) => c.inStock)?.name ?? colors[0]?.name ?? null;
+  const color = colors.find((c) => same(c.name, worn) && c.inStock)?.name ?? colors.find((c) => c.inStock)?.name ?? colors[0]?.name ?? null;
   const sizes = variantsOf(item, color).filter((v) => v.stock > 0);
   return { on: item.variants.some((v) => v.stock > 0), color, size: sizes.length === 1 ? sizes[0]!.size : null };
 }
@@ -37,7 +41,7 @@ function initialPick(item: LookItem): Choice {
  * "Shop the look": every piece of an outfit with its color and size, the look price when every piece is
  * chosen (the owner's percent), normal prices as soon as one is left out. The API applies the same rule at checkout.
  */
-export function LookSheet({ look, onClose }: { look: Look; onClose: () => void }) {
+export function LookSheet({ look, photoId, onPhoto, onClose }: { look: Look; photoId?: string; onPhoto?: (id: string) => void; onClose: () => void }) {
   const t = useTranslations("look");
   const tp = useTranslations("product");
   const tc = useTranslations("colors");
@@ -47,6 +51,10 @@ export function LookSheet({ look, onClose }: { look: Look; onClose: () => void }
   const [picks, setPicks] = useState<Choice[]>([]);
   const [missing, setMissing] = useState<Set<number>>(new Set());
   const [added, setAdded] = useState(false);
+  // The model photo in the header: the color version shown on the stage, then the one matching the chosen colors.
+  const [photo, setPhoto] = useState(photoId ?? MAIN_PHOTO);
+  const [seen, setSeen] = useState<string[]>(() => [photoId ?? MAIN_PHOTO]);
+  const photos = lookPhotos(detail ?? look);
 
   useEffect(() => {
     ref.current?.showModal();
@@ -55,17 +63,33 @@ export function LookSheet({ look, onClose }: { look: Look; onClose: () => void }
       .then((d) => {
         if (!live) return;
         setDetail(d);
-        setPicks(d ? d.items.map(initialPick) : []);
+        // Start from the colors of the photo the customer was looking at (a color version), else those worn in the main photo.
+        const shown = d ? lookPhotos(d).find((p) => p.id === (photoId ?? MAIN_PHOTO)) : undefined;
+        setPicks(d ? d.items.map((item) => initialPick(item, shown?.colors.find((c) => c.slug === item.slug)?.color ?? item.lookColor)) : []);
       })
       .catch(() => live && setDetail(null));
     return () => {
       live = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the stage's photo only seeds the first pick
   }, [look.id, locale]);
 
   const set = (i: number, next: Partial<Choice>) => {
     setPicks((list) => list.map((p, k) => (k === i ? { ...p, ...next } : p)));
     if (next.size) setMissing((m) => new Set([...m].filter((k) => k !== i)));
+  };
+
+  /** Pick a piece's color; when a photo of the look shows the new combination, the header model swaps to it. */
+  const pickColor = (i: number, color: string, size: string | null) => {
+    const next = picks.map((p, k) => (k === i ? { ...p, color, size } : p));
+    setPicks(next);
+    const chosen = Object.fromEntries((detail?.items ?? []).map((item, k) => [item.slug, next[k]?.color ?? null]));
+    const match = matchPhoto(photos, chosen, photo);
+    if (match && match.id !== photo) {
+      setPhoto(match.id);
+      setSeen((s) => (s.includes(match.id) ? s : [...s, match.id]));
+      onPhoto?.(match.id);
+    }
   };
 
   const items = detail?.items ?? [];
@@ -112,8 +136,19 @@ export function LookSheet({ look, onClose }: { look: Look; onClose: () => void }
     >
       <div className="flex max-h-[90svh] flex-col md:max-h-[85vh]">
         <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-          <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-xl bg-mist">
-            <Image src={look.image.url} alt="" fill sizes="48px" className="object-cover" />
+          <div className={`relative shrink-0 overflow-hidden rounded-xl bg-[#ededed] ${photos.length > 1 ? "h-24 w-16" : "h-16 w-12"}`}>
+            {photos
+              .filter((p) => seen.includes(p.id) || p.id === photo)
+              .map((p) => (
+                <Image
+                  key={p.id}
+                  src={p.url}
+                  alt=""
+                  fill
+                  sizes="64px"
+                  className={`object-contain object-bottom mix-blend-multiply transition-opacity duration-500 ease-out ${p.id === photo ? "opacity-100" : "opacity-0"}`}
+                />
+              ))}
           </div>
           <div className="min-w-0 flex-1">
             <h2 className="label truncate text-[13px]">{detail?.name ?? look.name ?? t("title")}</h2>
@@ -183,7 +218,7 @@ export function LookSheet({ look, onClose }: { look: Look; onClose: () => void }
                                     type="button"
                                     onClick={() => {
                                       const keep = variantsOf(item, c.name).some((v) => v.size === pick?.size && v.stock > 0);
-                                      set(i, { color: c.name, size: keep ? pick?.size ?? null : null });
+                                      pickColor(i, c.name, keep ? pick?.size ?? null : null);
                                     }}
                                     aria-pressed={sel}
                                     title={colorLabel(tc, c.name)}

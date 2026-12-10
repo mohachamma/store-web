@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Look } from "@/lib/api/types";
+import { colorLabel } from "@/lib/colors";
+import { type LookPhoto, MAIN_PHOTO, lookPhotos } from "@/lib/looks";
 import { ChevronIcon } from "./icons";
 import { LookSheet } from "./LookSheet";
 
@@ -17,9 +19,18 @@ import { LookSheet } from "./LookSheet";
  */
 export function LookStage({ title, looks }: { title: string; looks: Look[] }) {
   const t = useTranslations("look");
+  const tc = useTranslations("colors");
   const row = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState<Look | null>(null);
+  // The color version shown for each look (main photo by default), and every photo already shown once:
+  // those stay in the page so switching back crossfades at once instead of loading again.
+  const [photoOf, setPhotoOf] = useState<Record<string, string>>({});
+  const [seen, setSeen] = useState<Set<string>>(() => new Set());
+  const showPhoto = useCallback((lookId: string, photoId: string) => {
+    setPhotoOf((m) => (m[lookId] === photoId ? m : { ...m, [lookId]: photoId }));
+    setSeen((s) => (s.has(`${lookId}:${photoId}`) ? s : new Set(s).add(`${lookId}:${photoId}`)));
+  }, []);
 
   const animating = useRef(0);
 
@@ -117,6 +128,8 @@ export function LookStage({ title, looks }: { title: string; looks: Look[] }) {
           >
             {looks.map((look, i) => {
               const on = i === active;
+              const chosen = photoOf[look.id] ?? MAIN_PHOTO;
+              const photos = lookPhotos(look).filter((p) => p.id === chosen || p.id === MAIN_PHOTO || seen.has(`${look.id}:${p.id}`));
               return (
                 <button
                   key={look.id}
@@ -126,14 +139,17 @@ export function LookStage({ title, looks }: { title: string; looks: Look[] }) {
                   aria-current={on ? "true" : undefined}
                   className="relative -mx-[12vw] aspect-[2/3] w-[56vw] shrink-0 snap-center origin-bottom will-change-transform first:ms-0 last:me-0 md:-mx-[72px] md:w-[280px]"
                 >
-                  <Image
-                    src={look.image.url}
-                    alt={look.image.alt}
-                    fill
-                    priority={i < 2}
-                    sizes="(min-width: 768px) 260px, 56vw"
-                    className="object-contain object-bottom mix-blend-multiply [mask-image:linear-gradient(to_right,transparent,#000_14%,#000_86%,transparent)]"
-                  />
+                  {photos.map((p) => (
+                    <Image
+                      key={p.id}
+                      src={p.url}
+                      alt={p.id === chosen ? look.image.alt : ""}
+                      fill
+                      priority={i < 2 && p.id === MAIN_PHOTO}
+                      sizes="(min-width: 768px) 260px, 56vw"
+                      className={`object-contain object-bottom mix-blend-multiply transition-opacity duration-500 ease-out [mask-image:linear-gradient(to_right,transparent,#000_14%,#000_86%,transparent)] ${p.id === chosen ? "opacity-100" : "opacity-0"}`}
+                    />
+                  ))}
                 </button>
               );
             })}
@@ -153,6 +169,7 @@ export function LookStage({ title, looks }: { title: string; looks: Look[] }) {
           {current.name ? <p className="label text-[18px] tracking-wide">{current.name}</p> : null}
           {current.discountPercent ? <p className="text-[11px] font-semibold text-emerald-700">{t("bundleOffer", { percent: current.discountPercent })}</p> : null}
           </div>
+          <PhotoSwatches look={current} chosen={photoOf[current.id] ?? MAIN_PHOTO} onPick={(id) => showPhoto(current.id, id)} label={t("colorVersions")} nameOf={(c) => colorLabel(tc, c)} />
           <button type="button" onClick={() => setOpen(current)} className="mt-1 h-11 rounded-full bg-ink px-7 text-[11px] font-bold uppercase tracking-wide text-paper transition hover:bg-ink/85 active:scale-[.98]">
             {t("title")}
           </button>
@@ -165,7 +182,40 @@ export function LookStage({ title, looks }: { title: string; looks: Look[] }) {
           ) : null}
         </div>
       </div>
-      {open ? <LookSheet look={open} onClose={() => setOpen(null)} /> : null}
+      {open ? <LookSheet look={open} photoId={photoOf[open.id]} onPhoto={(id) => showPhoto(open.id, id)} onClose={() => setOpen(null)} /> : null}
     </section>
+  );
+}
+
+/** One round swatch per photo of the look (main + color versions), each split into the colors of its pieces. */
+function PhotoSwatches({ look, chosen, onPick, label, nameOf }: { look: Look; chosen: string; onPick: (id: string) => void; label: string; nameOf: (color: string) => string }) {
+  const photos = lookPhotos(look);
+  if (photos.length < 2) return null;
+  const fill = (p: LookPhoto) => {
+    const hexes = [...new Set(p.colors.map((c) => c.hex ?? "#d4d4d4"))];
+    if (hexes.length <= 1) return hexes[0] ?? "#d4d4d4";
+    const step = 100 / hexes.length;
+    return `linear-gradient(135deg, ${hexes.map((h, k) => `${h} ${k * step}% ${(k + 1) * step}%`).join(", ")})`;
+  };
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1" role="group" aria-label={label}>
+      {photos.map((p, n) => {
+        const sel = p.id === chosen;
+        const name = [...new Set(p.colors.map((c) => nameOf(c.color)))].join(" · ") || `${n + 1}`;
+        return (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => onPick(p.id)}
+            aria-pressed={sel}
+            aria-label={name}
+            title={name}
+            className={`grid size-8 place-items-center rounded-full transition ${sel ? "ring-[1.5px] ring-ink ring-offset-2 ring-offset-paper" : "hover:scale-110"}`}
+          >
+            <span className="size-6 rounded-full border border-black/15" style={{ background: fill(p) }} />
+          </button>
+        );
+      })}
+    </div>
   );
 }
