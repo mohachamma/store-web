@@ -411,5 +411,10 @@
       "too_many": "Too many requests from this number.",
       "error": "Could not save, please try again."
     }
+  },
+  "freeShipping": {
+    "left": "<b>{amount}</b> more for free delivery",
+    "done": "🎉 Your order gets free delivery",
+    "label": "Progress towards free delivery"
   }
 }

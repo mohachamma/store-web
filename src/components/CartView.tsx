@@ -7,9 +7,10 @@ import type { Locale } from "@/i18n/routing";
 import { cart, cartBundles, cartCount, cartSubtotal, incompleteLooks, useCart, useCartLooks } from "@/lib/cart";
 import { colorLabel } from "@/lib/colors";
 import { formatDZD } from "@/lib/format";
+import { FreeShippingBar } from "./FreeShippingBar";
 import { BagIcon, MinusIcon, PlusIcon } from "./icons";
 
-export function CartView() {
+export function CartView({ freeShippingOver }: { freeShippingOver: number | null }) {
   const t = useTranslations("cart");
   const tc = useTranslations("colors");
   const locale = useLocale() as Locale;
@@ -71,6 +72,7 @@ export function CartView() {
 
           {/* Sticky summary sits above the mobile tab bar. */}
           <div className="sticky bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] -mx-4 mt-4 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur md:bottom-0 md:mx-0 md:rounded-2xl md:border md:px-5">
+            <FreeShippingBar over={freeShippingOver} subtotal={subtotal} className="mb-3" />
             {bundles.length || missing.length ? (
               <ul className="mb-2 space-y-1 text-[11px]">
                 {bundles.map((b) => (

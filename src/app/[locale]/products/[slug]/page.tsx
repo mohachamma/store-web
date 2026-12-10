@@ -37,10 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductPage({ params }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const [t, product, related] = await Promise.all([
+  const [t, product, related, rules] = await Promise.all([
     getTranslations("product"),
     api.getProduct(slug, locale),
     api.getRelated(slug, locale),
+    api.getShippingRules().catch(() => ({ freeShippingOver: null })),
   ]);
   if (!product) notFound();
 
@@ -92,7 +93,7 @@ export default async function ProductPage({ params }: Props) {
       <Header variant="detail" />
       <main>
         <div className="mx-auto grid max-w-6xl md:grid-cols-[1.15fr_1fr] md:gap-12 md:px-6 md:pt-4">
-          <ProductView product={product} breadcrumb={<Breadcrumbs items={crumbs} className="mb-3" />} />
+          <ProductView product={product} freeShippingOver={rules.freeShippingOver} breadcrumb={<Breadcrumbs items={crumbs} className="mb-3" />} />
         </div>
         {related.length ? (
           <div className="mt-6">

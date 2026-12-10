@@ -11,6 +11,7 @@ import { checkoutProfileAction, communesAction, placeOrderAction, quoteAction } 
 import type { Commune, OrderQuote, ShippingRules, SiteTracking, Wilaya } from "@/lib/api/types";
 import { cart, cartSubtotal, useCart } from "@/lib/cart";
 import { formatDZD } from "@/lib/format";
+import { FreeShippingBar } from "./FreeShippingBar";
 import { BagIcon } from "./icons";
 
 const field = "h-12 w-full rounded-xl bg-mist px-4 text-sm outline-none transition placeholder:text-muted focus:bg-paper focus:ring-2 focus:ring-ink/15";
@@ -227,6 +228,7 @@ export function CheckoutForm({ wilayas, rules, cardAvailable, tracking }: { wila
       <aside className="space-y-4 md:sticky md:top-20 md:self-start">
         <div className="space-y-4 rounded-[var(--radius-card)] border border-line p-5">
           <h2 className="label">{t("summary")}</h2>
+          <FreeShippingBar over={rules.freeShippingOver} subtotal={cartSubtotal(lines)} />
           <ul className="space-y-3">
             {lines.map((l) => (
               <li key={l.key} className="flex items-center gap-3">

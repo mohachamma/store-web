@@ -16,7 +16,7 @@ export function imagesForColor(images: Product["images"], color: string | null):
 }
 
 /** Product page body: tapping a color swaps the gallery to that color's photos and picks that color's variants. */
-export function ProductView({ product, breadcrumb }: { product: Product; breadcrumb?: React.ReactNode }) {
+export function ProductView({ product, breadcrumb, freeShippingOver = null }: { product: Product; breadcrumb?: React.ReactNode; /** Free-delivery threshold, for the bar in the "added" popup. */ freeShippingOver?: number | null }) {
   const firstColor = product.variants.find((v) => v.stock > 0 && v.color)?.color ?? product.variants.find((v) => v.color)?.color ?? null;
   const [color, setColor] = useState<string | null>(firstColor);
   // A product card can open this page on the color the visitor tapped (`?color=`). Read after hydration so the
@@ -34,7 +34,7 @@ export function ProductView({ product, breadcrumb }: { product: Product; breadcr
   return (
     <>
       <ProductGallery key={color ?? "all"} images={images} slug={product.slug} />
-      <BuyPanel product={product} color={color} onColor={setColor} breadcrumb={breadcrumb} />
+      <BuyPanel product={product} color={color} onColor={setColor} breadcrumb={breadcrumb} freeShippingOver={freeShippingOver} />
     </>
   );
 }
