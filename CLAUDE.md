@@ -54,9 +54,7 @@ The owner speaks Arabic — reply to him in Arabic. Code, comments and commit me
 - Provide real brand name, logo, products and photos.
 
 ## Everything editable (owner's rule)
-Any content shown in the storefront must be editable from the dashboard. For every new storefront element: add the field/endpoint in `store-api` (write it under `- [x] Verified reviews (2026-12-10): stars + count under the price on product cards (`Stars`, `ProductSummary.rating`) and next to the price on the product page (jumps to `#reviews`); `ProductReviews` section on the product page (average, star bars that filter, "with photos", sort, load more via `reviewsAction`, photo lightbox, verified badge, store reply) and `aggregateRating` + latest reviews in the Product JSON-LD; the order page of a delivered order has a "Rate" button per item (`ReviewForm`: stars, display name, text, ≤3 photos shrunk to WebP in the browser, `submitReviewAction`) and shows the review status afterwards (API 0.36.0). Server-action body limit 4 MB. The privacy policy (API text) says reviews, display name and photos are public.
-
-## Needs from API`), read it from the API here (never hard-code editable text, images, lists or numbers), and make sure `store-admin` gets a screen for it. Static UI chrome (buttons, labels like "Add to cart") stays in `messages/*.json`.
+Any content shown in the storefront must be editable from the dashboard. For every new storefront element: add the field/endpoint in `store-api` (write it under `## Needs from API`), read it from the API here (never hard-code editable text, images, lists or numbers), and make sure `store-admin` gets a screen for it. Static UI chrome (buttons, labels like "Add to cart") stays in `messages/*.json`.
 
 ## Rules
 - Run `npm run build` and `npm run lint` before every push; fix all errors.
@@ -105,6 +103,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 - [x] Notify me when back (2026-12-10): sold-out size chips stay tappable (struck through); choosing one turns the main button into "Notify me" and opens `NotifyMe` (bottom sheet / dialog: WhatsApp number, remembered in this browser, `stockAlertAction` → `POST /stock-alerts`); a single-size item that ran out is chosen by itself. The owner sends one WhatsApp message from the dashboard when the size is back; the number is then erased (API 0.35.0). The privacy policy should mention it.
 
 - [x] Free-delivery bar (2026-12-10): `FreeShippingBar` ("X DA more for free delivery" + a line that fills up, "🎉 free delivery" once reached) in the cart summary, at the top of the checkout summary and in the "added to cart" popup of the product page. Threshold = `GET /shipping/rules` → `freeShippingOver` (set by the owner in Settings → Shipping), same rule as the API (subtotal before discounts); hidden when no threshold. No API change.
+
+- [x] Verified reviews (2026-12-10): stars + count under the price on product cards (`Stars`, `ProductSummary.rating`) and next to the price on the product page (jumps to `#reviews`); `ProductReviews` section on the product page (average, star bars that filter, "with photos", sort, load more via `reviewsAction`, photo lightbox, verified badge, store reply) and `aggregateRating` + latest reviews in the Product JSON-LD; the order page of a delivered order has a "Rate" button per item (`ReviewForm`: stars, display name, text, ≤3 photos shrunk to WebP in the browser, `submitReviewAction`) and shows the review status afterwards (API 0.36.0). Server-action body limit 4 MB. The privacy policy (API text) says reviews, display name and photos are public.
 
 ## Needs from API
 (Checkout endpoints `POST /orders/quote`, `POST /orders`, `GET /orders/{n}?token=`, `GET /shipping/wilayas`, `GET /shipping/wilayas/{code}/communes`, `GET /shipping/rules` exist since API 0.3.0.)
