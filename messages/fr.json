@@ -121,8 +121,22 @@
       "invalid_credentials": "E-mail ou mot de passe incorrect.",
       "email_taken": "Cet e-mail est déjà enregistré. Connectez-vous.",
       "weak_password": "Choisissez un mot de passe plus fort (8 caractères minimum).",
-      "generic": "Une erreur est survenue. Réessayez."
-    }
+      "generic": "Une erreur est survenue. Réessayez.",
+      "rate_limited": "Trop de tentatives. Patientez un peu puis réessayez.",
+      "invalid_link": "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau via « Mot de passe oublié ? ».",
+      "mismatch": "Les deux mots de passe ne correspondent pas."
+    },
+    "forgot": "Mot de passe oublié ?",
+    "forgotTitle": "Récupérer le mot de passe",
+    "forgotText": "Saisissez votre e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+    "forgotSend": "Envoyer le lien",
+    "forgotSent": "Si un compte existe avec cet e-mail, un lien vient d’être envoyé. Ouvrez-le dans l’heure (pensez aux courriers indésirables).",
+    "backToLogin": "Retour à la connexion",
+    "resetTitle": "Nouveau mot de passe",
+    "resetText": "Choisissez un nouveau mot de passe, vous serez connecté aussitôt.",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmez-le",
+    "resetSave": "Enregistrer et se connecter"
   },
   "footer": {
     "about": "Des vêtements modernes pour tous les jours. Livraison dans les 58 wilayas, paiement à la livraison.",

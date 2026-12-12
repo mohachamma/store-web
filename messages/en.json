@@ -121,8 +121,22 @@
       "invalid_credentials": "Wrong email or password.",
       "email_taken": "This email is already registered. Sign in.",
       "weak_password": "Choose a stronger password (at least 8 characters).",
-      "generic": "Something went wrong. Please try again."
-    }
+      "generic": "Something went wrong. Please try again.",
+      "rate_limited": "Too many attempts. Please wait a little and try again.",
+      "invalid_link": "This link has expired or was already used. Ask for a new one with “Forgot your password?”.",
+      "mismatch": "The two passwords do not match."
+    },
+    "forgot": "Forgot your password?",
+    "forgotTitle": "Reset your password",
+    "forgotText": "Enter your email and we will send you a link to choose a new password.",
+    "forgotSend": "Send the link",
+    "forgotSent": "If an account exists for this email, we have sent it a link. Open it within an hour (check your spam folder too).",
+    "backToLogin": "Back to sign in",
+    "resetTitle": "New password",
+    "resetText": "Choose a new password for your account; you will be signed in right away.",
+    "newPassword": "New password",
+    "confirmPassword": "Type it again",
+    "resetSave": "Save and sign in"
   },
   "footer": {
     "about": "Modern clothing for everyday life. Delivery to all 58 wilayas, pay on delivery.",

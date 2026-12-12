@@ -113,6 +113,10 @@ export interface StoreApi {
   // Customer accounts (the token is the access token kept in the httpOnly cookie).
   login(email: string, password: string): Promise<Result<LoginResult>>;
   register(input: { email: string; password: string; name?: string }): Promise<Result<RegisterResult>>;
+  /** Emails a reset link to /{locale}/account/reset (same answer for unknown emails). */
+  forgotPassword(email: string, locale: Locale): Promise<Result<{ ok: true }>>;
+  /** New password with the recovery session from the link; returns the account's email to sign in with. */
+  resetPassword(accessToken: string, password: string): Promise<Result<{ ok: true; email: string }>>;
   getCollections(locale: Locale): Promise<CollectionLink[]>;
   getWomenPage(locale: Locale): Promise<WomenPage>;
   getMenPage(locale: Locale): Promise<MenPage>;
