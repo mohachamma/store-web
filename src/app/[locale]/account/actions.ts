@@ -21,6 +21,20 @@ export async function registerAction(input: { email: string; password: string; n
   return { ok: true, confirmationRequired: r.value.confirmationRequired };
 }
 
+export async function forgotPasswordAction(email: string, locale: Locale): Promise<Out> {
+  const r = await api.forgotPassword(email.trim().toLowerCase(), locale);
+  return r.ok ? { ok: true } : { ok: false, code: r.code };
+}
+
+/** Saves the new password from the emailed link, then signs the customer in with it. */
+export async function resetPasswordAction(accessToken: string, password: string): Promise<Out> {
+  const r = await api.resetPassword(accessToken, password);
+  if (!r.ok) return { ok: false, code: r.code };
+  const s = r.value.email ? await api.login(r.value.email, password) : null;
+  if (s?.ok) await setSessionToken(s.value.accessToken, s.value.expiresIn);
+  return { ok: true };
+}
+
 export async function logoutAction(): Promise<void> {
   await clearSessionToken();
 }

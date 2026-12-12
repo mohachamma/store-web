@@ -53,7 +53,22 @@ const forwardClient = (client?: { ip?: string | null; ua?: string | null }): Rec
   return { "x-storefront-secret": secret, ...(client.ip ? { "x-client-ip": client.ip } : {}), ...(client.ua ? { "x-client-ua": client.ua.slice(0, 400) } : {}) };
 };
 
-const post = <R>(path: string, body: unknown, token?: string | null, extra?: Record<string, string>) => send<R>("POST", path, body, token, extra);
+/**
+ * The visitor's address for the API's abuse limits (sign-in, sign-up, password reset, newsletter, reviews…),
+ * read from the request this server action is answering. Empty outside a request or without STOREFRONT_SECRET.
+ */
+async function visitor(): Promise<Record<string, string>> {
+  try {
+    const { headers } = await import("next/headers");
+    const h = await headers();
+    const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+    return forwardClient({ ip });
+  } catch {
+    return {};
+  }
+}
+
+const post = async <R>(path: string, body: unknown, token?: string | null, extra?: Record<string, string>) => send<R>("POST", path, body, token, { ...(await visitor()), ...extra });
 
 /** Signed-in GET: always fresh; null when the token is not (or no longer) valid. */
 async function getAuthed<R>(path: string, token: string, params: Record<string, string> = {}): Promise<R | null> {
@@ -110,13 +125,15 @@ export const realApi: StoreApi = {
       sort: q.sort, photos: q.photos ? "true" : undefined, rating: q.rating ? String(q.rating) : undefined, limit: String(q.limit ?? 6), offset: q.offset ? String(q.offset) : undefined,
     }),
   submitReview: async (orderNumber, token, form) => {
-    const res = await fetch(`${BASE}/orders/${orderNumber}/reviews?token=${encodeURIComponent(token)}`, { method: "POST", cache: "no-store", body: form });
+    const res = await fetch(`${BASE}/orders/${orderNumber}/reviews?token=${encodeURIComponent(token)}`, { method: "POST", cache: "no-store", body: form, headers: await visitor() });
     if (res.ok) return { ok: true, value: (await res.json()) as { status: "pending" | "published" } };
     const err = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
     return { ok: false, code: err?.error?.code ?? `http_${res.status}`, message: err?.error?.message ?? "Request failed" };
   },
   login: (email, password) => post("/auth/login", { email, password }),
   register: (input) => post("/auth/register", input),
+  forgotPassword: (email, locale) => post("/auth/forgot-password", { email, locale, app: "store" }),
+  resetPassword: (accessToken, password) => post("/auth/reset-password", { accessToken, password }),
   getMe: (token) => getAuthed<Ret<"getMe">>("/me", token) as Promise<Ret<"getMe">>,
   updateMe: async (token, input) => send("PUT", "/me", input, token),
   getMyOrders: (token) => getAuthed<Ret<"getMyOrders">>("/me/orders", token) as Promise<Ret<"getMyOrders">>,
