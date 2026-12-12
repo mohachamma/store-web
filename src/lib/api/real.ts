@@ -107,7 +107,7 @@ export const realApi: StoreApi = {
   getShippingRules: async () => (await get<Ret<"getShippingRules">>("/shipping/rules", "ar")) ?? { freeShippingOver: null },
   getPaymentMethods: async () => (await get<Ret<"getPaymentMethods">>("/payments/methods", "ar")) ?? { cod: true, card: false },
   quote: (input) => post("/orders/quote", input),
-  createOrder: (body, token, client) => post("/orders", body, token, forwardClient(client)),
+  createOrder: (body, token, client, attemptKey) => post("/orders", body, token, { ...forwardClient(client), ...(attemptKey ? { "idempotency-key": attemptKey } : {}) }),
   // An order page must always show the current status: never cached.
   getOrder: (n, token, locale) => get<Ret<"getOrder">>(`/orders/${n}`, locale, { token }, { fresh: true }),
   getCollections: (locale) => must(get<Ret<"getCollections">>("/catalog/collections", locale)),

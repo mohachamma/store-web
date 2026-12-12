@@ -16,12 +16,17 @@ import { BagIcon } from "./icons";
 
 const field = "h-12 w-full rounded-xl bg-mist px-4 text-sm outline-none transition placeholder:text-muted focus:bg-paper focus:ring-2 focus:ring-ink/15";
 
+/** One random value per checkout attempt (sent as the order's Idempotency-Key). */
+const newAttemptKey = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`);
+
 export function CheckoutForm({ wilayas, rules, cardAvailable, tracking }: { wilayas: Wilaya[]; rules: ShippingRules; cardAvailable: boolean; tracking: SiteTracking }) {
   const t = useTranslations("checkout");
   const locale = useLocale() as Locale;
   const router = useRouter();
   const lines = useCart();
   const [pending, start] = useTransition();
+  // Same key for every send of this attempt: a double tap or a retry after a lost answer returns the same order.
+  const attemptKey = useRef("");
 
   const [wilayaCode, setWilayaCode] = useState("");
   const [communes, setCommunes] = useState<Commune[]>([]);
@@ -86,6 +91,7 @@ export function CheckoutForm({ wilayas, rules, cardAvailable, tracking }: { wila
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     setError(null);
+    if (!attemptKey.current) attemptKey.current = newAttemptKey();
     start(async () => {
       const r = await placeOrderAction({
         items,
@@ -97,8 +103,12 @@ export function CheckoutForm({ wilayas, rules, cardAvailable, tracking }: { wila
         attribution: readAttribution(),
         adMatch: tracking.metaPixelId || tracking.tiktokPixelId ? adMatchForOrder(tracking.consentRequired) : undefined,
         customer: { name: String(f.get("name")), phone: String(f.get("phone")), communeId: Number(communeId), address: String(f.get("address")) },
-      });
-      if (!r.ok) return setError(errorText(r.code));
+      }, attemptKey.current);
+      if (!r.ok) {
+        // The API answered "no" (nothing was created): the next try is a new attempt. A lost answer (thrown) keeps the key.
+        attemptKey.current = newAttemptKey();
+        return setError(errorText(r.code));
+      }
       // Same event id as the server's copy, so the platforms count this purchase once.
       if (tracking.purchaseOn === "placed") {
         track("Purchase", lines.map((l) => ({ id: l.productId, name: l.name, price: l.price, quantity: l.qty })), { value: r.value.subtotal - r.value.discountTotal, eventId: `purchase-${r.value.orderNumber}` });
