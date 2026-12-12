@@ -14,11 +14,19 @@ export async function loginAction(input: { email: string; password: string }): P
   return { ok: true };
 }
 
-export async function registerAction(input: { email: string; password: string; name: string }): Promise<Out> {
-  const r = await api.register({ email: input.email.trim(), password: input.password, name: input.name.trim() || undefined });
+export async function registerAction(input: { email: string; password: string; name: string; locale: Locale }): Promise<Out> {
+  const r = await api.register({ email: input.email.trim(), password: input.password, name: input.name.trim() || undefined, locale: input.locale });
   if (!r.ok) return { ok: false, code: r.code };
   if (r.value.session) await setSessionToken(r.value.session.accessToken, r.value.session.expiresIn);
   return { ok: true, confirmationRequired: r.value.confirmationRequired };
+}
+
+/** Signs the new customer in from the session of the "confirm your email" link. */
+export async function confirmEmailAction(accessToken: string): Promise<Out> {
+  const r = await api.confirmSession(accessToken);
+  if (!r.ok) return { ok: false, code: r.code };
+  await setSessionToken(r.value.accessToken, r.value.expiresIn);
+  return { ok: true };
 }
 
 export async function forgotPasswordAction(email: string, locale: Locale): Promise<Out> {

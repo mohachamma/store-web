@@ -571,6 +571,7 @@ export const mockApi: StoreApi = {
 
   // Accounts in mock mode: any credentials work; data lives in memory for the session of the dev server.
   login: async (email) => ({ ok: true, value: { accessToken: `mock:${email}`, expiresIn: 3600, user: { id: "mock-user", email, role: "customer" } } }),
+  confirmSession: async () => ({ ok: true, value: { accessToken: "mock:confirmed", expiresIn: 3600, user: { id: "mock-user", email: "mock@store.test", role: "customer" } } }),
   forgotPassword: async () => ({ ok: true, value: { ok: true } }),
   resetPassword: async () => ({ ok: true, value: { ok: true, email: "mock@store.test" } }),
   register: async ({ email }) => ({ ok: true, value: { confirmationRequired: false, session: { accessToken: `mock:${email}`, expiresIn: 3600, user: { id: "mock-user", email, role: "customer" } } } }),

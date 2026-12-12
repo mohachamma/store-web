@@ -36,7 +36,7 @@ export function AuthForms() {
       return;
     }
     start(async () => {
-      const r = mode === "login" ? await loginAction({ email, password }) : await registerAction({ email, password, name: String(f.get("name") ?? "") });
+      const r = mode === "login" ? await loginAction({ email, password }) : await registerAction({ email, password, name: String(f.get("name") ?? ""), locale });
       if (!r.ok) return setError(errorText(r.code));
       if (r.confirmationRequired) return setNotice(t("confirmEmail"));
       const merged = await mergeFavoritesAction(favorites.ids(), locale).catch(() => null);

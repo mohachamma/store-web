@@ -108,7 +108,7 @@
     "passwordHint": "8 caractères minimum.",
     "wait": "Un instant…",
     "optional": "Le compte est facultatif : vous pouvez commander sans compte. Il garde vos favoris et l'historique de vos commandes.",
-    "confirmEmail": "Nous avons envoyé un lien de confirmation à votre e-mail. Ouvrez-le, puis connectez-vous.",
+    "confirmEmail": "Nous avons envoyé un lien de confirmation à votre e-mail. Ouvrez-le : votre compte s’ouvrira directement.",
     "logout": "Se déconnecter",
     "profile": "Mes informations",
     "phone": "Téléphone",
@@ -136,7 +136,10 @@
     "resetText": "Choisissez un nouveau mot de passe, vous serez connecté aussitôt.",
     "newPassword": "Nouveau mot de passe",
     "confirmPassword": "Confirmez-le",
-    "resetSave": "Enregistrer et se connecter"
+    "resetSave": "Enregistrer et se connecter",
+    "confirmedTitle": "Confirmation de l’e-mail",
+    "confirmedWait": "E-mail confirmé, ouverture de votre compte…",
+    "confirmedFailed": "Ce lien a expiré ou a déjà été utilisé. Essayez de vous connecter ; si votre e-mail n’est pas accepté, créez à nouveau le compte pour recevoir un nouveau lien."
   },
   "footer": {
     "about": "Des vêtements modernes pour tous les jours. Livraison dans les 58 wilayas, paiement à la livraison.",
