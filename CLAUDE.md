@@ -110,6 +110,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Sign-up confirmation link (2026-12-12): the "confirm your email" message now opens `/[locale]/account/confirmed` (`ConfirmEmail`) instead of the home page: it reads the new session after "#", clears it from the address bar, signs the customer in (`confirmEmailAction` → `POST /auth/session`), copies the guest's favorites and opens the account; an expired / used link shows a clear message. `register` sends the visitor's `locale` (API 0.39.0).
 
+- [x] One order per checkout attempt (2026-12-12): `CheckoutForm` makes one random key per attempt (kept while the request is retried, renewed after a refused order) and `placeOrderAction` sends it as `Idempotency-Key`, so a double tap or a retry after a lost connection never creates two orders (API 0.41.0).
+
 ## Needs from API
 (Checkout endpoints `POST /orders/quote`, `POST /orders`, `GET /orders/{n}?token=`, `GET /shipping/wilayas`, `GET /shipping/wilayas/{code}/communes`, `GET /shipping/rules` exist since API 0.3.0.)
 Catalog endpoints, all with `?locale=ar|fr|en` returning localized names/descriptions; money as integer DZD.
