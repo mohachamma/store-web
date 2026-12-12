@@ -108,7 +108,7 @@
     "passwordHint": "At least 8 characters.",
     "wait": "One moment…",
     "optional": "An account is optional: you can order without one. It keeps your favorites and your order history.",
-    "confirmEmail": "We sent a confirmation link to your email. Open it, then sign in.",
+    "confirmEmail": "We sent a confirmation link to your email. Open it and your account opens right away.",
     "logout": "Sign out",
     "profile": "My details",
     "phone": "Phone",
@@ -136,7 +136,10 @@
     "resetText": "Choose a new password for your account; you will be signed in right away.",
     "newPassword": "New password",
     "confirmPassword": "Type it again",
-    "resetSave": "Save and sign in"
+    "resetSave": "Save and sign in",
+    "confirmedTitle": "Email confirmation",
+    "confirmedWait": "Email confirmed, opening your account…",
+    "confirmedFailed": "This link expired or was already used. Try signing in; if your email is not accepted, create the account again to get a new link."
   },
   "footer": {
     "about": "Modern clothing for everyday life. Delivery to all 58 wilayas, pay on delivery.",

@@ -132,6 +132,7 @@ export const realApi: StoreApi = {
   },
   login: (email, password) => post("/auth/login", { email, password }),
   register: (input) => post("/auth/register", input),
+  confirmSession: (accessToken) => post("/auth/session", { accessToken }),
   forgotPassword: (email, locale) => post("/auth/forgot-password", { email, locale, app: "store" }),
   resetPassword: (accessToken, password) => post("/auth/reset-password", { accessToken, password }),
   getMe: (token) => getAuthed<Ret<"getMe">>("/me", token) as Promise<Ret<"getMe">>,

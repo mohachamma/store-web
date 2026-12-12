@@ -112,7 +112,10 @@ export interface StoreApi {
   getOrder(orderNumber: number, token: string, locale: Locale): Promise<OrderView | null>;
   // Customer accounts (the token is the access token kept in the httpOnly cookie).
   login(email: string, password: string): Promise<Result<LoginResult>>;
-  register(input: { email: string; password: string; name?: string }): Promise<Result<RegisterResult>>;
+  /** `locale`: language of the page the confirmation email opens (/{locale}/account/confirmed). */
+  register(input: { email: string; password: string; name?: string; locale?: Locale }): Promise<Result<RegisterResult>>;
+  /** Turns the session from the sign-up confirmation link into a sign-in. */
+  confirmSession(accessToken: string): Promise<Result<LoginResult>>;
   /** Emails a reset link to /{locale}/account/reset (same answer for unknown emails). */
   forgotPassword(email: string, locale: Locale): Promise<Result<{ ok: true }>>;
   /** New password with the recovery session from the link; returns the account's email to sign in with. */
