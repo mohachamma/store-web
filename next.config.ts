@@ -34,7 +34,7 @@ const nextConfig: NextConfig = {
 
 // Sentry: source maps are uploaded only when SENTRY_AUTH_TOKEN is set (readable stack traces); otherwise nothing changes.
 export default withSentryConfig(createNextIntlPlugin()(nextConfig), {
-  org: "mhd-nb",
+  org: "elbessstore",
   project: "store-web",
   sentryUrl: "https://de.sentry.io",
   authToken: process.env.SENTRY_AUTH_TOKEN,
