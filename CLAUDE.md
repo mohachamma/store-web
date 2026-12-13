@@ -114,6 +114,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Error monitoring (2026-12-13): Sentry (EU, project `store-web`): `src/instrumentation-client.ts`, `src/instrumentation.ts` (+ `src/sentry.server.config.ts`, `src/sentry.edge.config.ts`), `src/app/global-error.tsx`, `withSentryConfig` in `next.config.ts` (source maps only when `SENTRY_AUTH_TOKEN` is set). Privacy rules in `src/lib/sentry-privacy.ts`: no user/IP, cookies, headers, bodies, query strings or `#…` parts (order tokens, sign-in links), no session replay, phones/emails masked; 10 % of page loads traced. Env `NEXT_PUBLIC_SENTRY_DSN` (set in Vercel); off without it.
 
+- [x] Unknown first segment = 404 (2026-12-13): `dynamicParams = false` on `src/app/[locale]/layout.tsx`, so bot requests like `/ads.txt` (paths with a dot skip the proxy) never call the API with a bogus locale (was API 422 reported to Sentry as STORE-WEB-1/2).
+
 ## Needs from API
 (Checkout endpoints `POST /orders/quote`, `POST /orders`, `GET /orders/{n}?token=`, `GET /shipping/wilayas`, `GET /shipping/wilayas/{code}/communes`, `GET /shipping/rules` exist since API 0.3.0.)
 Catalog endpoints, all with `?locale=ar|fr|en` returning localized names/descriptions; money as integer DZD.

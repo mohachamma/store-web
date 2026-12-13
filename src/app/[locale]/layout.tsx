@@ -24,6 +24,10 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+// Only ar / fr / en exist: any other first segment (bots asking for /ads.txt, /wp-login.php…) is a plain 404
+// before a page or its metadata asks the API for an unknown locale (which answered 422 and showed up as an error).
+export const dynamicParams = false;
+
 export const viewport: Viewport = {
   themeColor: brand.colors.paper,
   width: "device-width",
