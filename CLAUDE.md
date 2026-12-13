@@ -120,6 +120,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Security headers (2026-12-13): `next.config.ts` `headers()` on every page — CSP `frame-ancestors 'none'; base-uri 'self'; object-src 'none'` + `X-Frame-Options: DENY` (the checkout cannot be framed by another site), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (no camera/microphone/location), HSTS. A full script CSP (nonces for the ad pixels) can come later.
 
+- [x] Security re-check (2026-12-13): `/brand-icon/{size}` downloads the store icon only from `NEXT_PUBLIC_IMAGE_HOST` or this site (`iconSource` in `src/lib/brand-icon.ts`: no other host, no `//` / `/\` tricks, no redirects), at most 5 MB and 40 M pixels, 10 s timeout; `poweredByHeader: false`; build tools updated (`npm audit` 0).
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
