@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 /** "images.shop.dz" (https) or a full origin such as "http://localhost:54321" for local development. */
 function imagePatterns(value?: string) {
@@ -31,4 +32,14 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default createNextIntlPlugin()(nextConfig);
+// Sentry: source maps are uploaded only when SENTRY_AUTH_TOKEN is set (readable stack traces); otherwise nothing changes.
+export default withSentryConfig(createNextIntlPlugin()(nextConfig), {
+  org: "mhd-nb",
+  project: "store-web",
+  sentryUrl: "https://de.sentry.io",
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+  telemetry: false,
+});
