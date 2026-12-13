@@ -10,6 +10,8 @@ function imagePatterns(value?: string) {
 }
 
 const nextConfig: NextConfig = {
+  // Do not announce the framework in every response.
+  poweredByHeader: false,
   // Review photos go through a server action (resized in the browser first; up to 3 per review). Vercel accepts 4.5 MB.
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
   turbopack: {
