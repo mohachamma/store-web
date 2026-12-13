@@ -30,6 +30,23 @@ const nextConfig: NextConfig = {
     // Image URLs are immutable (random keys), so optimised copies can be cached for a month.
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
+  // Security headers on every page: never shown inside another site's frame (clickjacking on checkout), no MIME guessing,
+  // no plugins, no <base> hijack, no camera/microphone/location, HTTPS only.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), usb=()" },
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+        ],
+      },
+    ];
+  },
 };
 
 // Sentry: source maps are uploaded only when SENTRY_AUTH_TOKEN is set (readable stack traces); otherwise nothing changes.
