@@ -116,6 +116,10 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Unknown first segment = 404 (2026-12-13): `dynamicParams = false` on `src/app/[locale]/layout.tsx`, so bot requests like `/ads.txt` (paths with a dot skip the proxy) never call the API with a bogus locale (was API 422 reported to Sentry as STORE-WEB-1/2).
 
+## Upgrade notes
+Things to do when a dependency changes version.
+- **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
+
 ## Needs from API
 (Checkout endpoints `POST /orders/quote`, `POST /orders`, `GET /orders/{n}?token=`, `GET /shipping/wilayas`, `GET /shipping/wilayas/{code}/communes`, `GET /shipping/rules` exist since API 0.3.0.)
 Catalog endpoints, all with `?locale=ar|fr|en` returning localized names/descriptions; money as integer DZD.
