@@ -118,6 +118,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Visitor statistics (2026-12-13): `VisitCounter` (layout, in `Suspense`) counts each page opened and each search; `countVisit()` in `src/lib/visits.ts` also reports product page (`ProductView`), add to cart (`cart.add`) and checkout opened (`CheckoutForm`). Events go by `sendBeacon` to our own `/api/visit`, which answers 204 at once and forwards them (`after()`) to `POST /analytics/events` with `x-client-ip` / `x-client-ua` + `STOREFRONT_SECRET`; nothing is stored in the browser and no cookie is used. The API keeps only counters and a one-way daily visitor code (API 0.42.0). Nothing is sent in mock mode or without the secret.
 
+- [x] Security headers (2026-12-13): `next.config.ts` `headers()` on every page — CSP `frame-ancestors 'none'; base-uri 'self'; object-src 'none'` + `X-Frame-Options: DENY` (the checkout cannot be framed by another site), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (no camera/microphone/location), HSTS. A full script CSP (nonces for the ad pixels) can come later.
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
