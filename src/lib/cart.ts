@@ -2,6 +2,7 @@
 
 import { createPersistedStore } from "./persisted-store";
 import { track } from "./pixels";
+import { countVisit } from "./visits";
 import { findBundles, unitsOf, type LookInfo } from "./looks";
 
 export interface CartLine {
@@ -31,6 +32,7 @@ export const cart = {
   add(line: Omit<CartLine, "key" | "qty">, qty = 1) {
     const key = line.variantId;
     track("AddToCart", [{ id: line.productId, name: line.name, price: line.price, quantity: qty }]);
+    countVisit({ type: "cart", productId: line.productId });
     store.set((lines) => {
       const found = lines.find((l) => l.key === key);
       return found

@@ -116,6 +116,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Unknown first segment = 404 (2026-12-13): `dynamicParams = false` on `src/app/[locale]/layout.tsx`, so bot requests like `/ads.txt` (paths with a dot skip the proxy) never call the API with a bogus locale (was API 422 reported to Sentry as STORE-WEB-1/2).
 
+- [x] Visitor statistics (2026-12-13): `VisitCounter` (layout, in `Suspense`) counts each page opened and each search; `countVisit()` in `src/lib/visits.ts` also reports product page (`ProductView`), add to cart (`cart.add`) and checkout opened (`CheckoutForm`). Events go by `sendBeacon` to our own `/api/visit`, which answers 204 at once and forwards them (`after()`) to `POST /analytics/events` with `x-client-ip` / `x-client-ua` + `STOREFRONT_SECRET`; nothing is stored in the browser and no cookie is used. The API keeps only counters and a one-way daily visitor code (API 0.42.0). Nothing is sent in mock mode or without the secret.
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".

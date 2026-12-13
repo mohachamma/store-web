@@ -3,10 +3,11 @@ import { IBM_Plex_Sans_Arabic, Jost, Oswald } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { AdPixels } from "@/components/AdPixels";
 import { AttributionCapture } from "@/components/AttributionCapture";
+import { VisitCounter } from "@/components/VisitCounter";
 import { Footer } from "@/components/Footer";
 import { MobileTabBar } from "@/components/MobileTabBar";
 import { BrandProvider } from "@/components/BrandProvider";
@@ -65,6 +66,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <BrandProvider brand={site.brand}>
             <AnnouncementBar text={site.announcement} />
             <AttributionCapture />
+            <Suspense fallback={null}>
+              <VisitCounter />
+            </Suspense>
             <AdPixels tracking={site.tracking} />
             {children}
             <Footer />

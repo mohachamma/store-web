@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Product } from "@/lib/api/types";
 import { track } from "@/lib/pixels";
+import { countVisit } from "@/lib/visits";
 import { BuyPanel } from "./BuyPanel";
 import { ProductGallery } from "./ProductGallery";
 
@@ -29,6 +30,7 @@ export function ProductView({ product, breadcrumb, freeShippingOver = null }: { 
   }, [product.variants]);
   useEffect(() => {
     track("ViewContent", [{ id: product.id, name: product.name, price: product.price, quantity: 1 }]);
+    countVisit({ type: "product", productId: product.id });
   }, [product.id, product.name, product.price]);
   const images = imagesForColor(product.images, color);
   return (
