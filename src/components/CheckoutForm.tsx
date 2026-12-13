@@ -7,6 +7,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { readAttribution } from "@/lib/attribution";
 import { adMatchForOrder, track } from "@/lib/pixels";
+import { countVisit } from "@/lib/visits";
 import { checkoutProfileAction, communesAction, placeOrderAction, quoteAction } from "@/app/[locale]/checkout/actions";
 import type { Commune, OrderQuote, ShippingRules, SiteTracking, Wilaya } from "@/lib/api/types";
 import { cart, cartSubtotal, useCart } from "@/lib/cart";
@@ -46,6 +47,7 @@ export function CheckoutForm({ wilayas, rules, cardAvailable, tracking }: { wila
     if (started.current || lines.length === 0) return;
     started.current = true;
     track("InitiateCheckout", lines.map((l) => ({ id: l.productId, name: l.name, price: l.price, quantity: l.qty })));
+    countVisit({ type: "checkout" });
   }, [lines]);
 
   // Signed in: pre-fill name and phone from the account (guests see empty fields).
