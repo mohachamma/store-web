@@ -112,6 +112,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] One order per checkout attempt (2026-12-12): `CheckoutForm` makes one random key per attempt (kept while the request is retried, renewed after a refused order) and `placeOrderAction` sends it as `Idempotency-Key`, so a double tap or a retry after a lost connection never creates two orders (API 0.41.0).
 
+- [x] Error monitoring (2026-12-13): Sentry (EU, project `store-web`): `src/instrumentation-client.ts`, `src/instrumentation.ts` (+ `src/sentry.server.config.ts`, `src/sentry.edge.config.ts`), `src/app/global-error.tsx`, `withSentryConfig` in `next.config.ts` (source maps only when `SENTRY_AUTH_TOKEN` is set). Privacy rules in `src/lib/sentry-privacy.ts`: no user/IP, cookies, headers, bodies, query strings or `#…` parts (order tokens, sign-in links), no session replay, phones/emails masked; 10 % of page loads traced. Env `NEXT_PUBLIC_SENTRY_DSN` (set in Vercel); off without it.
+
 ## Needs from API
 (Checkout endpoints `POST /orders/quote`, `POST /orders`, `GET /orders/{n}?token=`, `GET /shipping/wilayas`, `GET /shipping/wilayas/{code}/communes`, `GET /shipping/rules` exist since API 0.3.0.)
 Catalog endpoints, all with `?locale=ar|fr|en` returning localized names/descriptions; money as integer DZD.
