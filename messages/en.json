@@ -121,6 +121,7 @@
       "invalid_credentials": "Wrong email or password.",
       "email_taken": "This email is already registered. Sign in.",
       "weak_password": "Choose a stronger password (at least 8 characters).",
+      "pwned_password": "This password appeared in a data leak on another site, so attackers try it everywhere. Choose another one that you do not use anywhere else.",
       "generic": "Something went wrong. Please try again.",
       "rate_limited": "Too many attempts. Please wait a little and try again.",
       "invalid_link": "This link has expired or was already used. Ask for a new one with “Forgot your password?”.",
