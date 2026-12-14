@@ -121,6 +121,7 @@
       "invalid_credentials": "E-mail ou mot de passe incorrect.",
       "email_taken": "Cet e-mail est déjà enregistré. Connectez-vous.",
       "weak_password": "Choisissez un mot de passe plus fort (8 caractères minimum).",
+      "pwned_password": "Ce mot de passe apparaît dans une fuite de données d’un autre site : les pirates l’essaient partout. Choisissez-en un autre, que vous n’utilisez nulle part ailleurs.",
       "generic": "Une erreur est survenue. Réessayez.",
       "rate_limited": "Trop de tentatives. Patientez un peu puis réessayez.",
       "invalid_link": "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau via « Mot de passe oublié ? ».",
