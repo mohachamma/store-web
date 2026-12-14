@@ -20,7 +20,7 @@ The owner speaks Arabic — reply to him in Arabic. Code, comments and commit me
 - **Next.js** (App Router, TypeScript strict), **Tailwind CSS** with logical properties (`ms-`, `me-`, `ps-`, `pe-`) so RTL and LTR both work.
 - **next-intl**: `ar` (default, RTL), `fr`, `en`. Routes `/[locale]/...`. No hard-coded UI strings — everything in `messages/{ar,fr,en}.json`.
 - Currency **DZD (دج)**, formatted per locale.
-- Deploy on **Vercel**, auto-deploy from GitHub `main`. No GitHub Actions needed.
+- Deploy on **Vercel**, auto-deploy from GitHub `main`. GitHub Actions only checks pull requests (CI), it does not deploy.
 
 ## Design direction (see `docs/design/`)
 - `ref-nostra-home.png` — **main reference** for the desktop home page: thin announcement bar, clean header (logo, nav, search, cart, account), full-width hero slider with one CTA, brands row, "why us" 4-feature row, curated category cards (Men / Women / Casual / Best seller), featured products carousel with quick add-to-cart, limited-offer banner, newsletter, footer.
@@ -123,6 +123,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 - [x] Security re-check (2026-12-13): `/brand-icon/{size}` downloads the store icon only from `NEXT_PUBLIC_IMAGE_HOST` or this site (`iconSource` in `src/lib/brand-icon.ts`: no other host, no `//` / `/\` tricks, no redirects), at most 5 MB and 40 M pixels, 10 s timeout; `poweredByHeader: false`; build tools updated (`npm audit` 0).
 
 - [x] Leaked passwords (2026-12-14): sign-up and the reset page show `account.errors.pwned_password` (ar/fr/en) when the API refuses a password found in known data leaks (API 0.43.0).
+
+- [x] CI (2026-12-14): GitHub Actions on every pull request to `main` and every push to `main` — `.github/workflows/ci.yml` (type check, lint, build; `npm audit --audit-level=high`; gitleaks secret scan) and `codeql.yml` (CodeQL `security-extended`, also weekly); `.github/dependabot.yml` (npm + actions, weekly, grouped). Read-only tokens, actions pinned to full commit SHAs, Node 26 like Vercel.
 
 ## Upgrade notes
 Things to do when a dependency changes version.
