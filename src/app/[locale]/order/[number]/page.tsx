@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { OrderTimeline } from "@/components/OrderTimeline";
 import { Price } from "@/components/Price";
 import { colorLabel } from "@/lib/colors";
+import { RememberOrder } from "@/components/RememberOrder";
 import { ReviewForm } from "@/components/ReviewForm";
 import { Stars } from "@/components/Stars";
 import { Link } from "@/i18n/navigation";
@@ -31,6 +32,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
   return (
     <>
       <Header variant="detail" />
+      <RememberOrder orderNumber={order.orderNumber} token={token} />
       {order.status === "cancelled" || order.status === "returned" || order.status === "delivered" ? null : <AutoRefresh />}
       <main className="mx-auto max-w-2xl space-y-6 px-4 pb-12 pt-6 md:px-6">
         <div className="space-y-2 text-center">

@@ -153,7 +153,8 @@
     "privacy": "Privacy policy",
     "contact": "Contact",
     "rights": "© {year} {brand}. All rights reserved.",
-    "language": "Language"
+    "language": "Language",
+    "track": "Track my order"
   },
   "common": {
     "loading": "Loading…",
@@ -312,7 +313,8 @@
     "cart": "Cart",
     "account": "My account and orders",
     "info": "Information",
-    "contact": "Contact"
+    "contact": "Contact",
+    "track": "Track my order"
   },
   "colors": {
     "black": "Black",
@@ -492,5 +494,25 @@
       "published": "",
       "error": "Could not send. Please try again."
     }
+  },
+  "track": {
+    "title": "Track my order",
+    "intro": "Enter your order number and the phone you ordered with to open your order and see where it is.",
+    "number": "Order number",
+    "phone": "Phone used for the order",
+    "submit": "Track order",
+    "searching": "Searching…",
+    "hint": "The order number is on the confirmation page and in our WhatsApp messages. Your phone is only used to check, never stored.",
+    "recent": "My orders on this device",
+    "recentHint": "Kept in this browser only (order number, no personal details).",
+    "open": "Open",
+    "remove": "Remove order #{number} from this device",
+    "errors": {
+      "not_found": "No order with this number and phone. Please check both.",
+      "invalid_phone": "Invalid phone number.",
+      "too_many": "Too many attempts. Please wait a little and try again.",
+      "error": "Something went wrong. Please try again."
+    },
+    "trackOrder": "Ordered without an account? Track your order here"
   }
 }

@@ -153,7 +153,8 @@
     "privacy": "Confidentialité",
     "contact": "Contact",
     "rights": "© {year} {brand}. Tous droits réservés.",
-    "language": "Langue"
+    "language": "Langue",
+    "track": "Suivre ma commande"
   },
   "common": {
     "loading": "Chargement…",
@@ -312,7 +313,8 @@
     "cart": "Panier",
     "account": "Mon compte et mes commandes",
     "info": "Informations",
-    "contact": "Contact"
+    "contact": "Contact",
+    "track": "Suivre ma commande"
   },
   "colors": {
     "black": "Noir",
@@ -492,5 +494,25 @@
       "published": "",
       "error": "Envoi impossible. Réessayez."
     }
+  },
+  "track": {
+    "title": "Suivre ma commande",
+    "intro": "Saisissez votre numéro de commande et le téléphone utilisé lors de la commande pour ouvrir votre suivi.",
+    "number": "Numéro de commande",
+    "phone": "Téléphone utilisé pour la commande",
+    "submit": "Suivre la commande",
+    "searching": "Recherche…",
+    "hint": "Le numéro de commande figure sur la page de confirmation et dans nos messages WhatsApp. Votre téléphone sert uniquement à la vérification et n'est pas conservé.",
+    "recent": "Mes commandes sur cet appareil",
+    "recentHint": "Gardées dans ce navigateur uniquement (numéro de commande, aucune donnée personnelle).",
+    "open": "Ouvrir",
+    "remove": "Retirer la commande n°{number} de cet appareil",
+    "errors": {
+      "not_found": "Aucune commande avec ce numéro et ce téléphone. Vérifiez les deux.",
+      "invalid_phone": "Numéro de téléphone invalide.",
+      "too_many": "Trop de tentatives. Patientez un peu puis réessayez.",
+      "error": "Une erreur est survenue. Réessayez."
+    },
+    "trackOrder": "Commandé sans compte ? Suivez votre commande ici"
   }
 }

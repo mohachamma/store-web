@@ -18,7 +18,7 @@ export async function Footer() {
     const p = pages.find((x) => x.slug === slug);
     return p ? { label: p.title, href: `/legal/${slug}` } : null;
   };
-  const help = [link("shipping"), link("returns"), link("cod"), { label: t("contact"), href: "/contact" }].filter((x): x is Item => x !== null);
+  const help = [{ label: t("track"), href: "/track" }, link("shipping"), link("returns"), link("cod"), { label: t("contact"), href: "/contact" }].filter((x): x is Item => x !== null);
   const legal = [link("terms"), link("privacy")].filter((x): x is Item => x !== null);
 
   return (

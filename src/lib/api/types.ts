@@ -12,6 +12,7 @@ export type Category = S["CategoryRef"];
 export type Variant = S["Variant"];
 export type ProductSummary = S["ProductSummary"];
 export type Product = S["Product"];
+export type OrderLookup = S["OrderLookup"];
 export type SizeGuide = NonNullable<S["SizeGuide"]>;
 export type SiteTracking = S["Site"]["tracking"];
 export type Look = S["Look"];
@@ -111,6 +112,8 @@ export interface StoreApi {
   /** `attemptKey`: one value per checkout attempt; sending it again returns the same order instead of a second one. */
   createOrder(body: CreateOrderBody, token?: string | null, client?: { ip?: string | null; ua?: string | null }, attemptKey?: string): Promise<Result<OrderCreated>>;
   getOrder(orderNumber: number, token: string, locale: Locale): Promise<OrderView | null>;
+  /** "Track my order": order number + the phone used at checkout → the order page's secret token (404 `order_not_found`). */
+  lookupOrder(orderNumber: number, phone: string): Promise<Result<OrderLookup>>;
   // Customer accounts (the token is the access token kept in the httpOnly cookie).
   login(email: string, password: string): Promise<Result<LoginResult>>;
   /** `locale`: language of the page the confirmation email opens (/{locale}/account/confirmed). */

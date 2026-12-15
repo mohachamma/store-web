@@ -126,6 +126,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] CI (2026-12-14): GitHub Actions on every pull request to `main` and every push to `main` — `.github/workflows/ci.yml` (type check, lint, build; `npm audit --audit-level=high`; gitleaks secret scan) and `codeql.yml` (CodeQL `security-extended`, also weekly); `.github/dependabot.yml` (npm + actions, weekly, grouped). Read-only tokens, actions pinned to full commit SHAs, Node 26 like Vercel.
 
+- [x] Track my order (2026-12-15): `/[locale]/track` (`TrackOrderForm`: order number + phone → `trackOrderAction` → `POST /orders/lookup` → opens `/order/{n}?t=`) and `RecentOrders` ("my orders on this device": `src/lib/recent-orders.ts` keeps number + token of the last 10 orders in localStorage, written by `RememberOrder` on the order page; remove button). Links in the side menu, the footer (Help) and the account page; in the sitemap (API 0.44.0).
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
