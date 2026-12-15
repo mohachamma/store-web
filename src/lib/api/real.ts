@@ -109,6 +109,7 @@ export const realApi: StoreApi = {
   quote: (input) => post("/orders/quote", input),
   createOrder: (body, token, client, attemptKey) => post("/orders", body, token, { ...forwardClient(client), ...(attemptKey ? { "idempotency-key": attemptKey } : {}) }),
   // An order page must always show the current status: never cached.
+  lookupOrder: (orderNumber, phone) => post("/orders/lookup", { orderNumber, phone }),
   getOrder: (n, token, locale) => get<Ret<"getOrder">>(`/orders/${n}`, locale, { token }, { fresh: true }),
   getCollections: (locale) => must(get<Ret<"getCollections">>("/catalog/collections", locale)),
   getMenPage: (locale) => must(get<Ret<"getMenPage">>("/catalog/men", locale)),

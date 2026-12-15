@@ -533,6 +533,13 @@ export const mockApi: StoreApi = {
 
   getOrder: (n, token) => delay(mockOrders().get(`${n}:${token}`) ?? null),
 
+  // Mock orders keep no phone: any plausible phone finds an existing order number.
+  lookupOrder: async (orderNumber, phone) => {
+    if (!/^(\+213|0)[5-7]\d{8}$/.test(phone.replace(/[\s.-]/g, ""))) return { ok: false, code: "invalid_phone", message: "Invalid phone number" };
+    const key = [...mockOrders().keys()].find((k) => k.startsWith(`${orderNumber}:`));
+    return key ? { ok: true, value: { orderNumber, token: key.split(":")[1]! } } : { ok: false, code: "order_not_found", message: "Not found" };
+  },
+
   getCollections: async (locale) => [{ slug: "winter", title: { ar: "تشكيلة الشتاء", fr: "Collection hiver", en: "Winter Collection" }[locale] }],
   getMenPage: async (locale) => ({ enabled: true, title: { ar: "رجال", fr: "Homme", en: "Men" }[locale], subtitle: { ar: "أحدث ملابس الرجال", fr: "Les dernières nouveautés pour lui", en: "The latest for him" }[locale], heroImage: null }),
   getKidsPage: async (locale) => ({ enabled: true, title: { ar: "أطفال", fr: "Enfant", en: "Kids" }[locale], subtitle: { ar: "ملابس الأولاد والبنات", fr: "Garçon et fille", en: "Boys and girls" }[locale], heroImage: null }),

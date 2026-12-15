@@ -87,6 +87,7 @@ export function MenuDrawer({ data }: { data: MenuData }) {
             ) : null}
 
             <ul className="mt-2 space-y-0.5 border-t border-black/5 pt-2">
+              <li><Link href="/track" className={row}>{t("track")}</Link></li>
               <li><Link href="/contact" className={row}>{t("contact")}</Link></li>
             </ul>
           </nav>

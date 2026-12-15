@@ -11,10 +11,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Liveness check */
+        /** Liveness check (`strict=1`: 503 when the database does not answer, for outside uptime checks) */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    strict?: "0" | "1";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -23,6 +25,15 @@ export interface paths {
             responses: {
                 /** @description Service is up */
                 200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Health"];
+                    };
+                };
+                /** @description strict=1 and the database is unreachable */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -139,7 +150,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description Invalid input */
+                /** @description Invalid input; `pwned_password` when the password appeared in a known data leak */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -304,7 +315,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description Password refused */
+                /** @description Password refused (`weak_password`, or `pwned_password` when it appeared in a known data leak) */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -1277,6 +1288,76 @@ export interface paths {
                 };
                 /** @description Payment provider unavailable */
                 502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orders/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find one's own order by order number + the phone used at checkout (for guests who lost the link). Returns the secret token of the order page. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        orderNumber: number;
+                        phone: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Found */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderLookup"];
+                    };
+                };
+                /** @description No order with this number and phone */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Invalid phone */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many attempts */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -12478,6 +12559,11 @@ export interface components {
             medium?: string | null;
             campaign?: string | null;
             content?: string | null;
+        };
+        OrderLookup: {
+            orderNumber: number;
+            /** Format: uuid */
+            token: string;
         };
         OrderView: {
             orderNumber: number;
