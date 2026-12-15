@@ -128,6 +128,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Track my order (2026-12-15): `/[locale]/track` (`TrackOrderForm`: order number + phone → `trackOrderAction` → `POST /orders/lookup` → opens `/order/{n}?t=`) and `RecentOrders` ("my orders on this device": `src/lib/recent-orders.ts` keeps number + token of the last 10 orders in localStorage, written by `RememberOrder` on the order page; remove button). Links in the side menu, the footer (Help) and the account page; in the sitemap (API 0.44.0).
 
+- [x] Search by relevance (2026-12-16): a search without a chosen order no longer sends `sort=newest`, so the API puts the closest matches first; the API now forgives typos ("jaket"), missing accents and Arabic spelling variants (أ/ا, ة/ه, ى/ي) (API 0.47.0).
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
