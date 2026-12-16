@@ -84,7 +84,8 @@ const num = (n?: number) => (n === undefined ? undefined : String(n));
 /** Query-string parameters for the list / filters endpoints (sort and paging only apply to the list). */
 function listParams(q: import("./types").ProductQuery, paged: boolean): Record<string, string | undefined> {
   const p: Record<string, string | undefined> = { q: q.q, category: q.category, brand: q.brand, audience: q.audience, size: q.size, color: q.color, minPrice: num(q.minPrice), maxPrice: num(q.maxPrice) };
-  if (paged) Object.assign(p, { sort: q.sort, limit: num(q.limit), offset: num(q.offset) });
+  // A search without a chosen order (newest is the default) lets the API put the closest matches first.
+  if (paged) Object.assign(p, { sort: q.q && q.sort === "newest" ? undefined : q.sort, limit: num(q.limit), offset: num(q.offset) });
   return p;
 }
 
