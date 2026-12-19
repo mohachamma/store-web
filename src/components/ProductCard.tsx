@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { FadeImage } from "./FadeImage";
 import { useState, ViewTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -42,7 +42,7 @@ export function ProductCard({
     <Link href={href} className="group block">
       <MaybeMorph name={morph ? `product-${product.slug}` : null}>
       <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-mist transition-transform duration-200 ease-out group-active:scale-[.96]">
-        <Image
+        <FadeImage
           key={photo}
           src={photo}
           alt={product.image.alt}

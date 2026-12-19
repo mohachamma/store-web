@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { FadeImage } from "./FadeImage";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { Look } from "@/lib/api/types";
@@ -21,7 +21,7 @@ export function LookCard({ look, priority = false }: { look: Look; priority?: bo
         {/* The whole model, never cropped: look photos are tall cut-outs, so they stand on the card's floor
             above the name bar (blended like the home look stage when the photo has a light background). */}
         <span className="absolute inset-x-1 bottom-9 top-2">
-          <Image
+          <FadeImage
             src={look.image.url}
             alt={look.image.alt}
             fill
