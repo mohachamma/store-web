@@ -146,6 +146,58 @@ body {
   }
 }
 
+/* Collection hero: the tapped photo itself grows into the cover (the old picture stays fully visible while it
+   grows, so a cover still loading never shows as a grey block), then the new one takes over at the end. */
+::view-transition-old(collection-hero),
+::view-transition-new(collection-hero) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+::view-transition-old(collection-hero) {
+  animation: none;
+  opacity: 1;
+}
+::view-transition-new(collection-hero) {
+  animation: hero-take-over 480ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes hero-take-over {
+  0%,
+  55% {
+    opacity: 0;
+  }
+}
+/* The cover settles from a slight zoom (also when the page is opened directly). */
+.hero-settle {
+  animation: hero-settle 1400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes hero-settle {
+  from {
+    transform: scale(1.07);
+  }
+}
+/* Page sections rise in one after the other (--i = position). */
+.rise-in {
+  animation: rise-in 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(260ms + var(--i, 0) * 90ms);
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+.fade-late {
+  animation: fade-in 500ms ease-out 200ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-settle,
+  .rise-in,
+  .fade-late {
+    animation: none;
+  }
+}
+
 /* "Added to cart" card: in from one side, out through the other (flips in RTL). */
 :root {
   --sx: 1;

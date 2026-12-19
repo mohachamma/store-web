@@ -8,6 +8,7 @@ export function HeroCard({ hero, cta }: { hero: Hero; cta: string }) {
     <div className="mx-auto max-w-6xl px-4 md:px-6">
       <AppLink
         href={hero.href ?? "/"}
+        prefetch
         className="group relative block aspect-[16/11] overflow-hidden rounded-[var(--radius-card)] bg-mist transition-transform duration-200 ease-out active:scale-[.98] md:aspect-[21/9]"
       >
         <ViewTransition name="collection-hero" share="morph" default="none">
