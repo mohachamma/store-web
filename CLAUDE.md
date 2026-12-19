@@ -136,6 +136,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Lighter collection motion (2026-12-19): the owner found the entrance heavy, so every move is shorter (morph 480 → 320 ms, looks 360 ms, rows 380 ms with 50 ms between them, cover zoom 3 % over 700 ms) and the blur during the morph is gone (blurring a full-screen photo made phones stutter); this also lightens the way back to the home page and the product photo morphs. No API change.
 
+- [x] Whole model on look cards (2026-12-19): collection look cards showed the photo zoomed and cut (`object-cover` on a tall cut-out); the model now stands whole above the name bar (`object-contain object-bottom`, blended with `mix-blend-multiply` like the home look stage). No API change.
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
