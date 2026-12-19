@@ -134,6 +134,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Collection entrance (2026-12-19): the home hero link prefetches its collection fully (`prefetch` on `AppLink`), so a tap opens it at once instead of waiting ~1.5 s for the server; during the morph the tapped photo stays visible and grows into the cover (`::view-transition-old(collection-hero)` kept opaque, the new cover takes over at the end, so a cover still loading never shows grey); the cover settles from a slight zoom (`hero-settle`), back / share fade in (`fade-late`) and the product rows rise in one after the other (`rise-in`, `--i`), also when the page is opened directly; no "Looks" title when the collection has no looks. Reduced motion turns them off. No API change.
 
+- [x] Lighter collection motion (2026-12-19): the owner found the entrance heavy, so every move is shorter (morph 480 → 320 ms, looks 360 ms, rows 380 ms with 50 ms between them, cover zoom 3 % over 700 ms) and the blur during the morph is gone (blurring a full-screen photo made phones stutter); this also lightens the way back to the home page and the product photo morphs. No API change.
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
