@@ -18,7 +18,18 @@ export function LookCard({ look, priority = false }: { look: Look; priority?: bo
         aria-label={look.name ? t("openNamed", { name: look.name }) : t("open")}
         className="relative block aspect-[0.64] w-[40vw] max-w-[190px] shrink-0 snap-start overflow-hidden rounded-[22px] bg-mist text-start shadow-[0_10px_30px_-12px_rgba(0,0,0,.35)] transition-transform duration-200 ease-out active:scale-[.96] md:w-[190px]"
       >
-        <Image src={look.image.url} alt={look.image.alt} fill priority={priority} sizes="190px" className="object-cover transition duration-500 hover:scale-[1.03]" />
+        {/* The whole model, never cropped: look photos are tall cut-outs, so they stand on the card's floor
+            above the name bar (blended like the home look stage when the photo has a light background). */}
+        <span className="absolute inset-x-1 bottom-9 top-2">
+          <Image
+            src={look.image.url}
+            alt={look.image.alt}
+            fill
+            priority={priority}
+            sizes="190px"
+            className="object-contain object-bottom mix-blend-multiply transition duration-500 hover:scale-[1.03]"
+          />
+        </span>
         {look.discountPercent ? (
           <span dir="ltr" className="absolute start-2.5 top-2.5 rounded-full bg-ink px-2 py-1 text-[10px] font-bold text-paper">-{look.discountPercent}%</span>
         ) : null}
