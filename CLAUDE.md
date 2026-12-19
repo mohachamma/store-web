@@ -130,6 +130,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Search by relevance (2026-12-16): a search without a chosen order no longer sends `sort=newest`, so the API puts the closest matches first; the API now forgives typos ("jaket"), missing accents and Arabic spelling variants (أ/ا, ة/ه, ى/ي) (API 0.47.0).
 
+- [x] New collections and products open (2026-12-19): the `[locale]` layout's `dynamicParams = false` (unknown locales = 404) also reached `collections/[slug]` and `products/[slug]`, so every collection or product created after the last deploy answered 404 ("page introuvable"); a page-level `dynamicParams = true` does not override it, so both pages dropped their build-time `generateStaticParams` and render on request (API answers still cached, tag `api`). The collection header shows a plain grey block when the API sends no cover (API 0.51.1 now falls back to the linked slide image).
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".

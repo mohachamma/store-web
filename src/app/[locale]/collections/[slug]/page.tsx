@@ -8,26 +8,15 @@ import { LookCard } from "@/components/LookCard";
 import { ProductCard } from "@/components/ProductCard";
 import { Row } from "@/components/Row";
 import { ShareButton } from "@/components/ShareButton";
-import { routing, type Locale } from "@/i18n/routing";
+import type { Locale } from "@/i18n/routing";
 import { pageMetadata } from "@/config/site";
 import { api } from "@/lib/api";
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> };
 
-// Pre-render so the hero morph (home card → collection header) has a ready destination.
-export async function generateStaticParams() {
-  try {
-    const perLocale = await Promise.all(
-      routing.locales.map(async (locale) => {
-        const slug = (await api.getHome(locale)).hero?.collectionSlug;
-        return slug ? [{ locale, slug }] : [];
-      }),
-    );
-    return perLocale.flat();
-  } catch {
-    return []; // API not reachable at build time: pages are rendered on demand instead
-  }
-}
+// Rendered on request (and cached with the API answers), never from a build-time list: the [locale] layout sets
+// dynamicParams = false, which also reaches this page, so a list made at build time turned every collection /
+// product created afterwards into a 404 ("page introuvable").
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -51,7 +40,11 @@ export default async function CollectionPage({ params }: Props) {
       {/* Full-bleed hero with title, back and share — looks overlap its bottom edge. */}
       <div className="relative h-[53svh] min-h-80 overflow-hidden rounded-b-[28px] bg-mist md:h-[60vh]">
         <ViewTransition name="collection-hero" share="morph" default="none">
-          <Image src={collection.heroImage.url} alt={collection.heroImage.alt} fill priority sizes="100vw" className="object-cover" />
+          {collection.heroImage.url ? (
+            <Image src={collection.heroImage.url} alt={collection.heroImage.alt} fill priority sizes="100vw" className="object-cover" />
+          ) : (
+            <div className="absolute inset-0 bg-mist" />
+          )}
         </ViewTransition>
         <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/10" />
         <div className="relative mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center px-2 pt-2 text-paper md:px-6">

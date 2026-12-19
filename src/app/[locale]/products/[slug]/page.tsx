@@ -11,23 +11,14 @@ import { Breadcrumbs, type Crumb } from "@/components/Breadcrumbs";
 import { departmentPage } from "@/components/DepartmentPage";
 import { categoryHref, departmentOf, DEPT_PATH } from "@/lib/departments";
 import { absoluteUrl, pageMetadata } from "@/config/site";
-import { routing, type Locale } from "@/i18n/routing";
+import type { Locale } from "@/i18n/routing";
 import { api } from "@/lib/api";
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> };
 
-// Pre-render product pages so they are ready (and prefetched) when a card is tapped:
-// this is what lets the photo morph from the card into the gallery.
-export async function generateStaticParams() {
-  try {
-    const perLocale = await Promise.all(
-      routing.locales.map(async (locale) => (await api.listProducts({ limit: 100 }, locale)).map((p) => ({ locale, slug: p.slug }))),
-    );
-    return perLocale.flat();
-  } catch {
-    return []; // API not reachable at build time: pages are rendered on demand instead
-  }
-}
+// Rendered on request (and cached with the API answers), never from a build-time list: the [locale] layout sets
+// dynamicParams = false, which also reaches this page, so a list made at build time turned every collection /
+// product created afterwards into a 404 ("page introuvable").
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
