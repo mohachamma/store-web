@@ -31,6 +31,8 @@ const nextConfig: NextConfig = {
     remotePatterns: imagePatterns(process.env.NEXT_PUBLIC_IMAGE_HOST),
     // Image URLs are immutable (random keys), so optimised copies can be cached for a month.
     minimumCacheTTL: 60 * 60 * 24 * 30,
+    // AVIF first (about 20–30 % lighter than WebP; every recent iPhone / Android), WebP for older browsers.
+    formats: ["image/avif", "image/webp"],
   },
   // Security headers on every page: never shown inside another site's frame (clickjacking on checkout), no MIME guessing,
   // no plugins, no <base> hijack, no camera/microphone/location, HTTPS only.
