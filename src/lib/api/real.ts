@@ -8,8 +8,10 @@ async function get<R>(path: string, locale: Locale, params: Record<string, strin
   const url = new URL(`${BASE}${path}`);
   url.searchParams.set("locale", locale);
   for (const [k, v] of Object.entries(params)) if (v) url.searchParams.set(k, v);
-  // Pages are cached for a minute at most; the API also tells /api/revalidate to drop the cache the moment the owner saves in the dashboard (tag "api").
-  const init: RequestInit = opts.fresh ? { cache: "no-store" } : { next: { revalidate: 60, tags: ["api"] } };
+  // Answers are kept for an hour (each refresh re-renders pages and calls the API: CPU on the hosting plan). Nothing goes stale
+  // for that long: the API tells /api/revalidate to drop the cache (tag "api") the moment the owner saves in the dashboard and
+  // whenever stock changes (new order, cancelled / expired / returned order, shop sale, stock received).
+  const init: RequestInit = opts.fresh ? { cache: "no-store" } : { next: { revalidate: 3600, tags: ["api"] } };
   // A busy moment on the API (for example while the whole site is being built at once) answers 5xx: ask again a couple of times
   // instead of failing the page or the deployment. Only successful answers are cached, so a failure is never kept.
   let res!: Response;
