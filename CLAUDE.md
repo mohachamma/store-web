@@ -140,6 +140,8 @@ Any content shown in the storefront must be editable from the dashboard. For eve
 
 - [x] Lighter, softer photos (2026-12-19): `images.formats` AVIF first then WebP (`next.config.ts`; ~20–30 % lighter for recent phones); `FadeImage` (`src/components/FadeImage.tsx`) on product cards, look cards and category cards: a photo still loading when the page becomes interactive fades in on load instead of popping (server HTML and cached photos stay visible, never hidden before the script runs). No API change.
 
+- [x] Lighter hosting CPU (2026-12-20): API answers (and so the pages built from them) are kept for an hour instead of 60 s (`src/lib/api/real.ts`); the API drops the cache (tag `api`) on every dashboard save and on every stock change (new / cancelled / expired / returned order, shop sale, stock received), so nothing is shown stale. Sentry traces 1 % of page loads by default (was 10 %). API 0.51.2.
+
 ## Upgrade notes
 Things to do when a dependency changes version.
 - **Sentry SDK major upgrade:** in `next.config.ts`, `withSentryConfig({ sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN } })` is deprecated since `@sentry/nextjs` 11.x (build warning). When moving to the next major version, replace it with `sourcemaps: { upload: Boolean(process.env.SENTRY_AUTH_TOKEN) }` (check the new docs), then run lint + build and confirm the Vercel build log still says "Successfully uploaded source maps to Sentry".
